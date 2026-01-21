@@ -3,6 +3,82 @@ import { markAttendanceForUser } from "@/lib/markAttendanceForUser";
 import { auth } from "@clerk/nextjs/server";
 import { NextResponse } from "next/server";
 import { qrCache } from "@/lib/qrCache"; // Import the cache
+import { waitUntil } from "@vercel/functions";
+import { User } from "@/generated/prisma";
+
+// Generate a unique batch ID
+function generateBatchId(): string {
+  return `batch_${Date.now()}_${Math.random().toString(36).substring(2, 9)}`;
+}
+
+// Background processing function
+async function processAttendanceInBackground(
+  batchId: string,
+  qrValue: string,
+  users: User[]
+) {
+  const successfulUserIds: string[] = [];
+
+  // Process each user and update their status
+  await Promise.all(
+    users.map(async (user) => {
+      try {
+        const result = await markAttendanceForUser(user, qrValue);
+        
+        let status: string;
+        let error: string | null = null;
+        
+        if (result === true) {
+          status = "success";
+          successfulUserIds.push(user.id);
+        } else if (result === "already_marked") {
+          status = "already_marked";
+        } else {
+          status = "failed";
+          error = "Attendance marking failed";
+        }
+
+        // Update the attendance log status
+        await prisma.attendanceLog.updateMany({
+          where: {
+            batchId,
+            userId: user.id,
+          },
+          data: {
+            status,
+            error,
+          },
+        });
+      } catch (err) {
+        // Update status to failed on error
+        await prisma.attendanceLog.updateMany({
+          where: {
+            batchId,
+            userId: user.id,
+          },
+          data: {
+            status: "failed",
+            error: err instanceof Error ? err.message : "Unknown error",
+          },
+        });
+      }
+    })
+  );
+
+  // Create notifications for successful users
+  if (successfulUserIds.length > 0) {
+    await prisma.notification.createMany({
+      data: successfulUserIds.map((userId) => ({
+        userId,
+        timestamp: new Date(),
+      })),
+    });
+  }
+
+  console.log(
+    `Batch ${batchId} completed: ${successfulUserIds.length}/${users.length} successful`
+  );
+}
 
 export async function POST(request: Request) {
   const { userId: clerkId } = await auth();
@@ -29,6 +105,7 @@ export async function POST(request: Request) {
         {
           success: true,
           message: "Attendance already processed for this QR code",
+          alreadyProcessed: true,
         },
         { status: 200 }
       );
@@ -56,30 +133,31 @@ export async function POST(request: Request) {
       );
     }
 
-    const results = await Promise.all(
-      users.map((user) => markAttendanceForUser(user, qrValue))
-    );
+    // Generate a unique batch ID for this scan
+    const batchId = generateBatchId();
 
-    const successfulUsers = users.filter(
-      (user, index) => results[index] === true
-    );
+    // Create pending attendance logs for all users upfront
+    await prisma.attendanceLog.createMany({
+      data: users.map((user) => ({
+        batchId,
+        userId: user.id,
+        userName: user.email.split("@")[0], // Use email prefix as name
+        stuID: user.stuID,
+        status: "pending",
+      })),
+    });
 
-    // Insert notifications for successful users
-    if (successfulUsers.length > 0) {
-      await prisma.notification.createMany({
-        data: successfulUsers.map((user) => ({
-          userId: user.id,
-          timestamp: new Date(),
-        })),
-      });
-    }
+    // Use waitUntil to process attendance in background
+    // This allows us to return immediately while processing continues
+    waitUntil(processAttendanceInBackground(batchId, qrValue, users));
 
+    // Return immediately with batchId for status polling
     return NextResponse.json(
       {
         success: true,
-        message: `Attendance marked for ${successfulUsers.length} users.`,
-        // message: "Attendance marked successfully",
-        markedAttendanceCount: successfulUsers.length,
+        message: `Processing attendance for ${users.length} users...`,
+        batchId,
+        totalUsers: users.length,
       },
       { status: 200 }
     );

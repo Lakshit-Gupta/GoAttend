@@ -9,23 +9,141 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { QrCodeIcon, ZoomInIcon, ZoomOutIcon } from "lucide-react";
+import { QrCodeIcon, ZoomInIcon, ZoomOutIcon, CameraIcon, CheckCircleIcon, XCircleIcon, ClockIcon, AlertCircleIcon } from "lucide-react";
+import { BarcodeDetector } from "barcode-detector";
+
+// Types for attendance status
+interface AttendanceLogEntry {
+  id: string;
+  userName: string;
+  stuID: string;
+  status: "pending" | "success" | "failed" | "already_marked";
+  error: string | null;
+}
+
+interface AttendanceStatusResponse {
+  batchId: string;
+  isComplete: boolean;
+  summary: {
+    total: number;
+    pending: number;
+    success: number;
+    failed: number;
+    alreadyMarked: number;
+  };
+  logs: AttendanceLogEntry[];
+}
 
 export default function QrScanButton() {
   const [showQrDialog, setShowQrDialog] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [scannedText, setScannedText] = useState<string | null>(null);
-  const [apiMessage, setApiMessage] = useState<string | null>(null); // New state for API message
+  const [apiMessage, setApiMessage] = useState<string | null>(null);
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const [zoom, setZoom] = useState(1);
+
+  // Camera selection state
+  const [cameras, setCameras] = useState<MediaDeviceInfo[]>([]);
+  const [selectedCameraId, setSelectedCameraId] = useState<string | null>(null);
+
+  // Attendance status polling state
+  const [batchId, setBatchId] = useState<string | null>(null);
+  const [attendanceStatus, setAttendanceStatus] = useState<AttendanceStatusResponse | null>(null);
+  const [isPolling, setIsPolling] = useState(false);
 
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
   const scanningRef = useRef(false);
   const rafRef = useRef<number | null>(null);
+  const pollingRef = useRef<NodeJS.Timeout | null>(null);
+
+  // Enumerate available cameras
+  const enumerateCameras = useCallback(async () => {
+    try {
+      // Request permission first to get labeled devices
+      await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+      const devices = await navigator.mediaDevices.enumerateDevices();
+      const videoDevices = devices.filter((d) => d.kind === "videoinput");
+      setCameras(videoDevices);
+      
+      // Try to load saved preference
+      const savedCameraId = localStorage.getItem("preferredCameraId");
+      if (savedCameraId && videoDevices.some((d) => d.deviceId === savedCameraId)) {
+        setSelectedCameraId(savedCameraId);
+      } else if (videoDevices.length > 0) {
+        // Default to environment camera if available, otherwise first camera
+        const envCamera = videoDevices.find((d) => 
+          d.label.toLowerCase().includes("back") || 
+          d.label.toLowerCase().includes("rear") ||
+          d.label.toLowerCase().includes("environment")
+        );
+        setSelectedCameraId(envCamera?.deviceId || videoDevices[0].deviceId);
+      }
+    } catch (err) {
+      console.error("Failed to enumerate cameras:", err);
+    }
+  }, []);
+
+  // Save camera preference when changed
+  const handleCameraChange = (deviceId: string) => {
+    setSelectedCameraId(deviceId);
+    localStorage.setItem("preferredCameraId", deviceId);
+    // Restart camera with new selection
+    if (showQrDialog) {
+      stopCamera();
+      setTimeout(() => startCameraAndScan(), 100);
+    }
+  };
+
+  // Poll for attendance status
+  const pollAttendanceStatus = useCallback(async (batchIdToCheck: string) => {
+    try {
+      const response = await fetch(`/api/attendance-status/${batchIdToCheck}`);
+      if (response.ok) {
+        const data: AttendanceStatusResponse = await response.json();
+        setAttendanceStatus(data);
+        
+        if (data.isComplete) {
+          setIsPolling(false);
+          if (pollingRef.current) {
+            clearInterval(pollingRef.current);
+            pollingRef.current = null;
+          }
+        }
+      }
+    } catch (err) {
+      console.error("Error polling attendance status:", err);
+    }
+  }, []);
+
+  // Start polling when we have a batchId
+  useEffect(() => {
+    if (batchId && isPolling) {
+      // Initial fetch
+      pollAttendanceStatus(batchId);
+      
+      // Poll every 1 second
+      pollingRef.current = setInterval(() => {
+        pollAttendanceStatus(batchId);
+      }, 1000);
+    }
+
+    return () => {
+      if (pollingRef.current) {
+        clearInterval(pollingRef.current);
+        pollingRef.current = null;
+      }
+    };
+  }, [batchId, isPolling, pollAttendanceStatus]);
 
   const handleDialogClose = (open: boolean) => {
     setShowQrDialog(open);
+    if (!open) {
+      // Reset state when closing
+      setBatchId(null);
+      setAttendanceStatus(null);
+      setIsPolling(false);
+    }
   };
 
   const handleZoom = async (direction: "in" | "out") => {
@@ -93,11 +211,13 @@ export default function QrScanButton() {
     setError(null);
     setScannedText(null);
     setApiMessage(null);
+    setBatchId(null);
+    setAttendanceStatus(null);
     try {
       const constraints: MediaStreamConstraints = {
-        video: {
-          facingMode: { ideal: "environment" },
-        },
+        video: selectedCameraId 
+          ? { deviceId: { exact: selectedCameraId } }
+          : { facingMode: { ideal: "environment" } },
         audio: false,
       };
       const stream = await navigator.mediaDevices.getUserMedia(constraints);
@@ -106,23 +226,8 @@ export default function QrScanButton() {
       video.srcObject = stream;
       await video.play();
 
-      // Use BarcodeDetector if available
-      type Barcode = { rawValue?: string; raw?: string };
-      type BarcodeDetectorCtor = new (opts: { formats: string[] }) => {
-        detect: (source: HTMLVideoElement) => Promise<Barcode[]>;
-      };
-      const BD = (
-        window as unknown as {
-          BarcodeDetector?: BarcodeDetectorCtor;
-        }
-      ).BarcodeDetector;
-      if (!BD) {
-        setError(
-          "BarcodeDetector API is not available in this browser. Try Chrome/Edge or install a QR library."
-        );
-        return;
-      }
-      const detector = new BD({ formats: ["qr_code"] });
+      // Use BarcodeDetector polyfill (works in all browsers)
+      const detector = new BarcodeDetector({ formats: ["qr_code"] });
       scanningRef.current = true;
 
       const loop = async () => {
@@ -133,7 +238,7 @@ export default function QrScanButton() {
             const barcodes = await detector.detect(video);
             if (barcodes && barcodes.length > 0) {
               const first = barcodes[0];
-              const value: string = first.rawValue ?? first.raw ?? "";
+              const value: string = first.rawValue ?? "";
               if (value) {
                 console.log("QR scanned:", value);
                 setScannedText(value);
@@ -151,9 +256,12 @@ export default function QrScanButton() {
                   if (!response.ok) {
                     setError(data.error || "Failed to mark attendance.");
                   } else {
-                    setApiMessage(
-                      data.message || "Attendance marked successfully."
-                    );
+                    setApiMessage(data.message || "Processing attendance...");
+                    // Start polling if we got a batchId
+                    if (data.batchId) {
+                      setBatchId(data.batchId);
+                      setIsPolling(true);
+                    }
                   }
                 } catch (error) {
                   setError("An unexpected error occurred.");
@@ -185,7 +293,12 @@ export default function QrScanButton() {
       setError(msg);
       stopCamera();
     }
-  }, [stopCamera]);
+  }, [stopCamera, selectedCameraId]);
+
+  // Enumerate cameras on mount
+  useEffect(() => {
+    enumerateCameras();
+  }, [enumerateCameras]);
 
   useEffect(() => {
     if (showQrDialog) {
@@ -198,6 +311,35 @@ export default function QrScanButton() {
     };
   }, [showQrDialog, startCameraAndScan, stopCamera]);
 
+  // Render status icon based on status
+  const renderStatusIcon = (status: string) => {
+    switch (status) {
+      case "success":
+        return <CheckCircleIcon className="w-4 h-4 text-green-500" />;
+      case "failed":
+        return <XCircleIcon className="w-4 h-4 text-red-500" />;
+      case "already_marked":
+        return <AlertCircleIcon className="w-4 h-4 text-yellow-500" />;
+      case "pending":
+      default:
+        return <ClockIcon className="w-4 h-4 text-gray-400 animate-pulse" />;
+    }
+  };
+
+  const getStatusLabel = (status: string) => {
+    switch (status) {
+      case "success":
+        return "Marked";
+      case "failed":
+        return "Failed";
+      case "already_marked":
+        return "Already Marked";
+      case "pending":
+      default:
+        return "Processing...";
+    }
+  };
+
   return (
     <>
       <Button
@@ -208,7 +350,7 @@ export default function QrScanButton() {
       </Button>
 
       <Dialog open={showQrDialog} onOpenChange={handleDialogClose}>
-        <DialogContent className="max-w-sm sm:max-w-md w-full p-6">
+        <DialogContent className="max-w-sm sm:max-w-md w-full p-6 max-h-[90vh] overflow-y-auto">
           <DialogHeader className="mb-4">
             <DialogTitle className="text-center">QR Scanner</DialogTitle>
             <DialogDescription className="text-center">
@@ -217,35 +359,57 @@ export default function QrScanButton() {
             </DialogDescription>
           </DialogHeader>
 
-          <div className="w-full">
-            <div className="relative w-full aspect-[3/4] bg-black/80 rounded-lg overflow-hidden">
-              <video
-                ref={videoRef}
-                className="absolute inset-0 w-full h-full object-cover"
-                playsInline
-                muted
-                autoPlay
-              />
-              <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
-                <div className="border-2 border-white/70 rounded-lg w-3/4 h-1/2" />
-              </div>
-              <div className="absolute bottom-4 right-4 flex gap-2">
-                <Button
-                  size="icon"
-                  onClick={() => handleZoom("in")}
-                  className="rounded-full pointer-events-auto"
-                >
-                  <ZoomInIcon />
-                </Button>
-                <Button
-                  size="icon"
-                  onClick={() => handleZoom("out")}
-                  className="rounded-full pointer-events-auto"
-                >
-                  <ZoomOutIcon />
-                </Button>
-              </div>
+          {/* Camera Selection */}
+          {cameras.length > 1 && !scannedText && (
+            <div className="mb-4 flex items-center gap-2">
+              <CameraIcon className="w-4 h-4 text-muted-foreground" />
+              <select
+                value={selectedCameraId || ""}
+                onChange={(e) => handleCameraChange(e.target.value)}
+                className="flex-1 text-sm border rounded-md px-2 py-1.5 bg-background"
+              >
+                {cameras.map((camera, idx) => (
+                  <option key={camera.deviceId} value={camera.deviceId}>
+                    {camera.label || `Camera ${idx + 1}`}
+                  </option>
+                ))}
+              </select>
             </div>
+          )}
+
+          <div className="w-full">
+            {/* Video Preview - hide when scanned */}
+            {!scannedText && (
+              <div className="relative w-full aspect-[3/4] bg-black/80 rounded-lg overflow-hidden">
+                <video
+                  ref={videoRef}
+                  className="absolute inset-0 w-full h-full object-cover"
+                  playsInline
+                  muted
+                  autoPlay
+                />
+                <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
+                  <div className="border-2 border-white/70 rounded-lg w-3/4 h-1/2" />
+                </div>
+                <div className="absolute bottom-4 right-4 flex gap-2">
+                  <Button
+                    size="icon"
+                    onClick={() => handleZoom("in")}
+                    className="rounded-full pointer-events-auto"
+                  >
+                    <ZoomInIcon />
+                  </Button>
+                  <Button
+                    size="icon"
+                    onClick={() => handleZoom("out")}
+                    className="rounded-full pointer-events-auto"
+                  >
+                    <ZoomOutIcon />
+                  </Button>
+                </div>
+              </div>
+            )}
+
             {scannedText && (
               <p className="mt-3 text-sm text-green-600 break-all">
                 QR Code Scanned
@@ -255,6 +419,67 @@ export default function QrScanButton() {
               <p className="mt-3 text-sm text-blue-600">{apiMessage}</p>
             )}
             {error && <p className="mt-3 text-sm text-red-600">{error}</p>}
+
+            {/* Attendance Status Display */}
+            {attendanceStatus && (
+              <div className="mt-4 space-y-3">
+                {/* Summary */}
+                <div className="flex gap-2 justify-center text-sm">
+                  <span className="px-2 py-1 rounded bg-green-100 text-green-700">
+                    ✓ {attendanceStatus.summary.success}
+                  </span>
+                  <span className="px-2 py-1 rounded bg-yellow-100 text-yellow-700">
+                    ⚠ {attendanceStatus.summary.alreadyMarked}
+                  </span>
+                  <span className="px-2 py-1 rounded bg-red-100 text-red-700">
+                    ✗ {attendanceStatus.summary.failed}
+                  </span>
+                  {attendanceStatus.summary.pending > 0 && (
+                    <span className="px-2 py-1 rounded bg-gray-100 text-gray-700">
+                      ⏳ {attendanceStatus.summary.pending}
+                    </span>
+                  )}
+                </div>
+
+                {/* User List */}
+                <div className="max-h-48 overflow-y-auto space-y-1 border rounded-lg p-2">
+                  {attendanceStatus.logs.map((log) => (
+                    <div
+                      key={log.id}
+                      className="flex items-center justify-between text-sm py-1 px-2 rounded hover:bg-muted"
+                    >
+                      <div className="flex items-center gap-2">
+                        {renderStatusIcon(log.status)}
+                        <span className="font-medium">{log.userName}</span>
+                        <span className="text-muted-foreground text-xs">
+                          ({log.stuID})
+                        </span>
+                      </div>
+                      <span
+                        className={`text-xs ${
+                          log.status === "success"
+                            ? "text-green-600"
+                            : log.status === "failed"
+                            ? "text-red-600"
+                            : log.status === "already_marked"
+                            ? "text-yellow-600"
+                            : "text-gray-500"
+                        }`}
+                      >
+                        {getStatusLabel(log.status)}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+
+                {/* Completion message */}
+                {attendanceStatus.isComplete && (
+                  <p className="text-center text-sm text-green-600 font-medium">
+                    ✓ All attendance processed!
+                  </p>
+                )}
+              </div>
+            )}
           </div>
 
           <div className="mt-4">
@@ -277,6 +502,9 @@ export default function QrScanButton() {
                   onClick={() => {
                     setScannedText(null);
                     setApiMessage(null);
+                    setBatchId(null);
+                    setAttendanceStatus(null);
+                    setIsPolling(false);
                     stopCamera();
                     startCameraAndScan();
                   }}

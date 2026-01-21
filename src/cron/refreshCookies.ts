@@ -2,7 +2,14 @@ import cron from "node-cron";
 import axios from "axios";
 import { prisma } from "@/lib/prisma";
 
+const isDev = process.env.NODE_ENV === "development";
+
 async function refreshAllUserCookies() {
+  if (isDev) {
+    console.log("⏭️ Skipping cookie refresh in development mode");
+    return;
+  }
+  
   console.log("🕐 Running cookie refresh...");
 
   try {

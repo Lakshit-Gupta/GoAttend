@@ -34,3 +34,16 @@ model Notification {
   timestamp DateTime @default(now())
   send      Boolean  @default(false)
 }
+
+model AttendanceLog {
+  id        String   @id @default(cuid())
+  batchId   String
+  userId    String
+  userName  String
+  stuID     String
+  status    String   @default("pending") // pending, success, failed, already_marked
+  error     String?
+  createdAt DateTime @default(now())
+
+  @@index([batchId])
+}

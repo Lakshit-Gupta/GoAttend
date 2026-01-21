@@ -2,10 +2,11 @@ import axios from "axios";
 import { User } from "@/generated/prisma";
 import { qrCache } from "@/lib/qrCache";
 
+// Return type: true = success, "already_marked" = already recorded, false = failed
 export async function markAttendanceForUser(
   user: User,
   qrValue: string
-): Promise<boolean> {
+): Promise<boolean | "already_marked"> {
   if (!user.inUse || !user.stuID || !user.cookie) return false;
 
   try {
@@ -24,12 +25,17 @@ export async function markAttendanceForUser(
     );
     const responseDataStr = response?.data ? JSON.stringify(response.data) : "";
 
+    // Check for already recorded first
+    if (responseDataStr.includes("ATTENDANCE_ALREADY_RECORDED")) {
+      console.log(`Attendance already recorded for ${user.stuID}`);
+      return "already_marked";
+    }
+
     const isFailed =
       !response ||
       responseDataStr === "" ||
       response.status >= 400 ||
       responseDataStr.includes("ATTENDANCE_NOT_VALID") ||
-      responseDataStr.includes("ATTENDANCE_ALREADY_RECORDED") ||
       responseDataStr.includes("Unauthorized") ||
       responseDataStr.includes("API is not open");
 
