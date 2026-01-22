@@ -17,25 +17,24 @@ async function syncToSqliteAndUpload() {
   // Create SQLite database
   const sqlite = new Database(DB_PATH);
 
-  // Create tables matching Go schema
+  // Create tables matching Go schema (uses Prisma naming convention)
   sqlite.exec(`
-    CREATE TABLE IF NOT EXISTS users (
+    CREATE TABLE IF NOT EXISTS "User" (
       id TEXT PRIMARY KEY,
       email TEXT NOT NULL,
       password TEXT,
-      name TEXT,
       "inUse" INTEGER DEFAULT 0,
       "stuID" TEXT,
       cookie TEXT,
       "getNotification" INTEGER DEFAULT 0,
-      "getNotificationByEmail" INTEGER DEFAULT 0,
-      "getNotificationByWA" INTEGER DEFAULT 0,
-      "waNumber" TEXT
+      "emailNotification" INTEGER DEFAULT 0,
+      "whatsappNotification" INTEGER DEFAULT 0,
+      "whatsappNumber" TEXT
     );
   `);
 
   sqlite.exec(`
-    CREATE TABLE IF NOT EXISTS notifications (
+    CREATE TABLE IF NOT EXISTS "Notification" (
       id TEXT PRIMARY KEY,
       "userId" TEXT NOT NULL,
       timestamp TEXT NOT NULL,
@@ -44,7 +43,7 @@ async function syncToSqliteAndUpload() {
   `);
 
   sqlite.exec(`
-    CREATE TABLE IF NOT EXISTS attendance_logs (
+    CREATE TABLE IF NOT EXISTS "AttendanceLog" (
       id TEXT PRIMARY KEY,
       "batchId" TEXT NOT NULL,
       "userId" TEXT NOT NULL,
@@ -63,19 +62,17 @@ async function syncToSqliteAndUpload() {
 
   // Insert users into SQLite
   const insertUser = sqlite.prepare(`
-    INSERT OR REPLACE INTO users 
-    (id, email, password, name, "inUse", "stuID", cookie, "getNotification", "getNotificationByEmail", "getNotificationByWA", "waNumber")
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    INSERT OR REPLACE INTO "User" 
+    (id, email, password, "inUse", "stuID", cookie, "getNotification", "emailNotification", "whatsappNotification", "whatsappNumber")
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
   `);
 
   let activeCount = 0;
   for (const user of users) {
-    const name = user.email.split("@")[0];
     insertUser.run(
       user.id,
       user.email,
       user.password || "",
-      name,
       user.inUse ? 1 : 0,
       user.stuID || "",
       user.cookie || "",
@@ -96,7 +93,7 @@ async function syncToSqliteAndUpload() {
   console.log(`📥 Found ${notifications.length} notifications`);
 
   const insertNotification = sqlite.prepare(`
-    INSERT OR REPLACE INTO notifications (id, "userId", timestamp, send)
+    INSERT OR REPLACE INTO "Notification" (id, "userId", timestamp, send)
     VALUES (?, ?, ?, ?)
   `);
 
@@ -109,7 +106,7 @@ async function syncToSqliteAndUpload() {
   console.log(`📥 Found ${logs.length} attendance logs`);
 
   const insertLog = sqlite.prepare(`
-    INSERT OR REPLACE INTO attendance_logs 
+    INSERT OR REPLACE INTO "AttendanceLog" 
     (id, "batchId", "userId", "userName", "stuID", status, error, "timeTaken", "processedAt")
     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
   `);
