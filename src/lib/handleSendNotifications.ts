@@ -80,11 +80,11 @@ export const handleSendNotifications = async () => {
           }).replace(/\//g, '-');
 
           const timetableBody = {
-            PrID: (user.userObject as any).PrID,
-            CrID: (user.userObject as any).CrID,
-            AcYr: (user.userObject as any).AcYr,
-            DeptID: (user.userObject as any).DeptID,
-            SemID: (user.userObject as any).SemID,
+            PrID: (user.userObject as Record<string, unknown>).PrID,
+            CrID: (user.userObject as Record<string, unknown>).CrID,
+            AcYr: (user.userObject as Record<string, unknown>).AcYr,
+            DeptID: (user.userObject as Record<string, unknown>).DeptID,
+            SemID: (user.userObject as Record<string, unknown>).SemID,
             start: dateStr,
             end: dateStr,
             usrTime: timeStr,
