@@ -48,21 +48,3 @@ export async function GET(
     );
   }
 }
-      isComplete,
-      summary,
-      logs: logs.map((log) => ({
-        id: log.id,
-        userName: log.userName,
-        stuID: log.stuID,
-        status: log.status,
-        error: log.error,
-      })),
-    });
-  } catch (error) {
-    console.error("Error fetching attendance status:", error);
-    return NextResponse.json(
-      { error: "Internal Server Error" },
-      { status: 500 }
-    );
-  }
-}
