@@ -1,0 +1,2339 @@
+{
+  "exportedAt": "2026-01-21T13:38:44.101Z",
+  "users": [
+    {
+      "id": "cmhsmwq7u0000jr045cud7gc4",
+      "clerkId": "user_35GrqbwHmFyH7ccgXQMQuvYOECy",
+      "email": "e23cseu1009@bennett.edu.in",
+      "password": "Adi@2012",
+      "userData": {
+        "__v": 2,
+        "_id": "668c1a35b26adcc7e79ebf61",
+        "pwd": null,
+        "CrAt": "2024-07-08T16:56:21.933Z",
+        "CrBy": "Auto",
+        "InId": "663474b11dd0e9412a1f793f",
+        "MdBy": "Auto",
+        "Name": "ATHIRA RAVI PILLAI",
+        "StFl": "A",
+        "Type": "student",
+        "Email": "e23cseu1009@bennett.edu.in",
+        "isUpld": false,
+        "lgAtmt": 0,
+        "CamuPin": null,
+        "Student": [
+          {
+            "FNa": "ATHIRA",
+            "LNa": "RAVI PILLAI",
+            "MNa": " ",
+            "_id": "668c1a35b26adcc7e79ebf62",
+            "InId": "663474b11dd0e9412a1f793f",
+            "StuID": "668c1a35b26adcc7e79ebf5d",
+            "ApplnId": "668c1966b26adcc7e79e8980",
+            "CurCrID": "666473aae88943d812522d92",
+            "CurPrID": "6664712a86b084b1cb33e4b2",
+            "ProfileId": "668c1a35b26adcc7e79ebf5d",
+            "PhotoImgID": "668cca14a02942efe9a87fc0"
+          }
+        ],
+        "instRTL": false,
+        "instLangs": [
+          "TCE_IND_COL"
+        ],
+        "instTheme": "Theme1",
+        "instFntStl": "Bukra",
+        "instFntSze": 1,
+        "isInIdLangPre": true,
+        "instDefaultLang": "TCE_IND_COL",
+        "isEnforceFeedback": false,
+        "enforceFeedbackIds": []
+      },
+      "inUse": true,
+      "stuID": "668c1a35b26adcc7e79ebf5d",
+      "cookie": "X-App-Type=student; Max-Age=31536000; Path=/; Expires=Thu, 21 Jan 2027 11:50:45 GMT; SameSite=Lax; connect.sid=s%3Ay-csWGXXGOShzcrkDb_6Gxyw_TjhKekO.oPlfrd7vyXzd0g%2BnUsV3sN2Wc%2FIHCKrmketOPJ1Wbg4; Path=/; Expires=Fri, 20 Feb 2026 11:50:45 GMT; HttpOnly; Secure; SameSite=None",
+      "whatsappNumber": "8850762714",
+      "isAdmin": false,
+      "getNotification": false,
+      "allowed": true,
+      "userObject": {
+        "BP": "N",
+        "DOB": "2005-04-05T00:00:00.000Z",
+        "FNa": "ATHIRA",
+        "Gen": "F",
+        "LNa": "RAVI PILLAI",
+        "OID": "663474b11dd0e9412a1f793f",
+        "RTL": false,
+        "Sex": "F",
+        "__v": 0,
+        "_id": "688627dc2fda3dbda6925a6d",
+        "AcYr": "669291a9e22fa158b82ea968",
+        "CrAt": "2025-07-27T13:21:32.055Z",
+        "CrID": "666473aae88943d812522d92",
+        "Dist": "Thane",
+        "InId": "663474b11dd0e9412a1f793f",
+        "MoAt": "2025-07-27T13:21:32.055Z",
+        "PrID": "6664712a86b084b1cb33e4b2",
+        "StFl": "A",
+        "blVw": {
+          "blItm": true,
+          "rGpCt": false,
+          "rcptByCtgry": false
+        },
+        "isFE": true,
+        "AdmDt": "2023-08-24",
+        "FatNa": "Ravi Pillai",
+        "Menus": {
+          "Home": true,
+          "Mess": true,
+          "Attdn": true,
+          "Leave": true,
+          "Groups": true,
+          "Holdys": true,
+          "MyInst": true,
+          "Report": true,
+          "CCE_RPT": true,
+          "Gallery": true,
+          "Message": true,
+          "Profile": true,
+          "Project": true,
+          "RPT_CRD": true,
+          "Activity": true,
+          "ExmSchdl": true,
+          "Feedback": true,
+          "RSLT_BTN": true,
+          "StudSrvc": true,
+          "prgrsrep": true,
+          "FinalRslt": true,
+          "Institute": true,
+          "Portfolio": true,
+          "Preenlist": true,
+          "TimeTable": true,
+          "Curriculum": true,
+          "Transcript": true,
+          "myLearning": true,
+          "ClrnceSystm": true,
+          "roomPartner": true,
+          "Notification": true
+        },
+        "Minor": false,
+        "MotNa": "Bindhu Ravi Pillai ",
+        "Natnl": "IN",
+        "PinCd": "400706",
+        "SemID": "6674080baa6e1fcb4aedb235",
+        "StuID": "668c1a35b26adcc7e79ebf5d",
+        "AcYrNm": "2025-2026",
+        "AdmNum": "E23CSEU1009",
+        "CnAdL1": "pratik chs, flat no. 302 , plot no. 44",
+        "CnAdL2": "Navi mumbai",
+        "Comnty": "General",
+        "CrCode": "B.Tech.(CSE)",
+        "CrName": "Bachelor of Technology (Computer Science and Engineering)",
+        "DeptID": "666471d086b084b1cb33e4dc",
+        "Featrs": [
+          {
+            "Cd": "HOD_STF",
+            "AVBL": "1"
+          }
+        ],
+        "InName": "Bennett University",
+        "PrName": "Undergraduate",
+        "StuTyp": "R",
+        "frmPrg": false,
+        "isOfPy": false,
+        "tzOfst": 330,
+        "AplnNum": "E23CSEU1009",
+        "Backlog": "No",
+        "CnAdCty": "Thane",
+        "CnAdMob": "8850762714",
+        "CnAdTel": "8850762714",
+        "CnEmail": "e23cseu1009@bennett.edu.in",
+        "CrsPlan": "669b714c8326faaf42d4b460",
+        "DepName": "School of Computer Science Engineering & Technology",
+        "FaNtAlv": "Yes",
+        "FatOccp": "Private Sector",
+        "IdMarks": [
+          {
+            "_id": "668c1966b26adcc7e79e8987",
+            "Name": ""
+          },
+          {
+            "_id": "668c1966b26adcc7e79e8986",
+            "Name": ""
+          },
+          {
+            "_id": "668c1966b26adcc7e79e8985",
+            "Name": ""
+          },
+          {
+            "_id": "668c1966b26adcc7e79e8984",
+            "Name": ""
+          }
+        ],
+        "MoNtAlv": "Yes",
+        "MotOccp": "Housewife",
+        "SemName": "Semester - 5",
+        "YrOfAdm": "66867e5c28712c05d2bea4c8",
+        "address": {
+          "AdL1": "Plot Nos. 8-11",
+          "AdL2": "TechZone II,",
+          "Cnty": "India",
+          "CyTn": "Greater Noida",
+          "EmAd": "info@bennett.edu.in",
+          "PhNo": "0120-7199300",
+          "Stat": "Uttar Pradesh",
+          "Website": "www.bennett.edu.in",
+          "postcode": "201310"
+        },
+        "editPay": "N",
+        "semRstd": "6674080baa6e1fcb4aedb235",
+        "studSts": "A",
+        "AcyrFrDt": "2025-07-01",
+        "AcyrToDt": "2026-06-30",
+        "BoardReq": false,
+        "CmProgID": "688627dc2fda3dbda6925a6d",
+        "CnAdStat": "Maharashtra",
+        "DeptCode": "SCSET",
+        "Diffabld": "No",
+        "FatAdMob": "9833539323",
+        "FatEmail": "cutebinathira@gmail.com",
+        "HstleReq": "true",
+        "MotAdMob": "7039021693",
+        "enableV2": true,
+        "pAlwLgns": [
+          "c",
+          "ms"
+        ],
+        "progstdt": "2025-07-27T13:21:32.049Z",
+        "BillCatNm": "",
+        "YrOfAdmNm": "2023-2024",
+        "coursereg": false,
+        "crsPlanNm": "B.Tech CSE Artificial Intelligence",
+        "docRecrds": [
+          {
+            "docId": "6697750f48cba3541110e2ea",
+            "docTypNm": "3 Upload Score Card"
+          },
+          {
+            "docId": "666aae694508a2e0e46a832a",
+            "docTypNm": "Upload CLAT 2024  Scorecard"
+          },
+          {
+            "docId": "666526927b5aec8fcbed9fb5",
+            "docTypNm": "Upload Your CMAT Score Card"
+          },
+          {
+            "docId": "6665262686b084b1cb33fc74",
+            "docTypNm": "Upload Your GMAT IIIrd Attempt Score Card"
+          },
+          {
+            "docId": "6810b6b595fd8b35a8059c87",
+            "docTypNm": "MCA OR M.Sc OR  MIT marksheets"
+          },
+          {
+            "docId": "67f8f0cbf89fabba1b09e9cc",
+            "docTypNm": "BUMAT Scorecard"
+          },
+          {
+            "docId": "669e81f3faa36fb84b000a35",
+            "docTypNm": "Upload Your Final Degree Certificate"
+          },
+          {
+            "docId": "666ec10e8b003bb8f185f028",
+            "docTypNm": "Please upload your copy of Passport"
+          },
+          {
+            "docId": "6665262f86b084b1cb33fc76",
+            "docTypNm": "Upload Your NMAT Score Card"
+          },
+          {
+            "docId": "666525597b5aec8fcbed9f7d",
+            "docTypNm": "If yes please upload copy of Ration Card In absence of ration card candidate shall provide a declaration on Non Judicial Stamp Paper of INR 100"
+          },
+          {
+            "docId": "6665238a7b5aec8fcbed9f61",
+            "docTypNm": "Upload Sponsorship Certificate if admitted under NRI Category"
+          },
+          {
+            "docId": "669e9195faa36fb84b003713",
+            "docTypNm": "Upload Certificate Result Card 3"
+          },
+          {
+            "docId": "6697671ab17e540bc9c87f5e",
+            "docTypNm": "Upload Your Provisional Final Diploma Certificate"
+          },
+          {
+            "docId": "66692cb1fb5103f825d40c1f",
+            "docTypNm": "Upload Your Migration  Transfer Certificate PG"
+          },
+          {
+            "docId": "66683abcbe421fc62078d130",
+            "docTypNm": "Upload Your LSAT 2024 India Score Card"
+          },
+          {
+            "docId": "66683aa12c49c63dd97b7f3f",
+            "docTypNm": "Upload CLAT PG Entrance Test Score Card"
+          },
+          {
+            "docId": "6665322786b084b1cb33ff42",
+            "docTypNm": "Kashmiri Migrant If yes please upload document issued by competent government authority"
+          },
+          {
+            "docId": "666529dd86b084b1cb33fd7d",
+            "docTypNm": "Medical Certificate"
+          },
+          {
+            "docId": "666529517b5aec8fcbeda08f",
+            "docTypNm": "Upload Central Government Scholarship Free ships if any"
+          },
+          {
+            "docId": "680f5cb810fd733f50e776f5",
+            "docTypNm": "NID"
+          },
+          {
+            "docId": "669e8205e7e60ee447e8c4d7",
+            "docTypNm": "2nd Upload Your UG Marks Sheets Transcript"
+          },
+          {
+            "docId": "6669d0e329593511db393f1a",
+            "docTypNm": "Upload Your 12th Pass Certificate"
+          },
+          {
+            "docId": "666716fe114cc7861cc7bb74",
+            "docTypNm": "Upload Provisional Admission Offer Letter"
+          },
+          {
+            "docId": "6665299a45a24bb61223ccaf",
+            "docTypNm": "Upload Award Certificate at State National International Level Sports if any"
+          },
+          {
+            "docId": "6665266645a24bb61223cbb8",
+            "docTypNm": "Upload Your GRE Score Card 1"
+          },
+          {
+            "docId": "6665265d86b084b1cb33fc84",
+            "docTypNm": "Upload Your MAT IVth Attempt Score Card"
+          },
+          {
+            "docId": "6826413b08a488d308a7d8c3",
+            "docTypNm": "IELTS Upload Score Card"
+          },
+          {
+            "docId": "681e4fc9448fc4a46260f061",
+            "docTypNm": "Upload Your Diploma. UG Mark Sheet. Transcript"
+          },
+          {
+            "docId": "680f5cc2a7caec37623e64a2",
+            "docTypNm": "NIFT"
+          },
+          {
+            "docId": "67f7cbca4e9ce42a0e9bad74",
+            "docTypNm": "SAT Upload your SAT Scorecard"
+          },
+          {
+            "docId": "67ee54a91ca0a05e105e0d0e",
+            "docTypNm": "Upload Quota document"
+          },
+          {
+            "docId": "669e91ec5127235a008b04ed",
+            "docTypNm": "Upload letter of fellowship 4"
+          },
+          {
+            "docId": "669e91a243b35e8e040c2225",
+            "docTypNm": "Upload Certificate Result Card 4"
+          },
+          {
+            "docId": "669766fd34050ee7c80391c2",
+            "docTypNm": "Upload your Grade Mark Sheets of Diploma in Engineering"
+          },
+          {
+            "docId": "666a9cca7b3cbcba278a9f60",
+            "docTypNm": "Upload Your JEE Main Score Card"
+          },
+          {
+            "docId": "66692cc2c949edefdae54e2a",
+            "docTypNm": "Upload Your GATE Exam Score Card"
+          },
+          {
+            "docId": "6665260d86b084b1cb33fc6c",
+            "docTypNm": "Upload Your Migration Transfer Certificate UG"
+          },
+          {
+            "docId": "666525277b5aec8fcbed9f75",
+            "docTypNm": "If yes please upload any one of the documents PAN Card Aadhar Card Passport of Sibling"
+          },
+          {
+            "docId": "669e91595127235a008b0369",
+            "docTypNm": "Upload Your M.Phil Mark Sheet"
+          },
+          {
+            "docId": "66976d5934050ee7c803a800",
+            "docTypNm": "Upload Your PG Semester Year wise Grade Mark Sheets"
+          },
+          {
+            "docId": "666a9ddce95b9610e0b30b16",
+            "docTypNm": "Upload CUET Score Card"
+          },
+          {
+            "docId": "666529fd7b5aec8fcbeda0a0",
+            "docTypNm": "Parent Signature"
+          },
+          {
+            "docId": "666526b445a24bb61223cbd1",
+            "docTypNm": "Upload UG PG Degree Certificate issued by Bennett University"
+          },
+          {
+            "docId": "680f5cce2c0186e494ff448f",
+            "docTypNm": "UCEED"
+          },
+          {
+            "docId": "67ed19441a15201fd86ca213",
+            "docTypNm": "Sibling Document"
+          },
+          {
+            "docId": "669e9278faa36fb84b0039cb",
+            "docTypNm": "4 Upload Score Card"
+          },
+          {
+            "docId": "669e9171faa36fb84b003693",
+            "docTypNm": "Upload Certificate Result Card 1"
+          },
+          {
+            "docId": "66977812b17e540bc9c8b9a8",
+            "docTypNm": "Upload Your All academic transcripts NOC from the existing PhD supervisor guide All provisional RAC reports"
+          },
+          {
+            "docId": "669774fa48cba3541110e2a5",
+            "docTypNm": "1 Upload Score Card"
+          },
+          {
+            "docId": "66692d5bfb5103f825d40dc9",
+            "docTypNm": "Upload Your Provisional  Final Degree Certificate PG"
+          },
+          {
+            "docId": "66692c70fb5103f825d40ba7",
+            "docTypNm": "Upload Your PG Marks Sheets  Transcript"
+          },
+          {
+            "docId": "666529f47b5aec8fcbeda09e",
+            "docTypNm": "Student Signature"
+          },
+          {
+            "docId": "666529d345a24bb61223ccb2",
+            "docTypNm": "Upload Award Certificate at State National International Level Cultural Activities if any"
+          },
+          {
+            "docId": "6665268286b084b1cb33fc8e",
+            "docTypNm": "Upload Your GRE Score Card 3"
+          },
+          {
+            "docId": "6665264486b084b1cb33fc7b",
+            "docTypNm": "Upload Your MAT Ist Attempt Score Card"
+          },
+          {
+            "docId": "6665263c86b084b1cb33fc79",
+            "docTypNm": "Upload Your CAT Score Card"
+          },
+          {
+            "docId": "6665261d7b5aec8fcbed9f9d",
+            "docTypNm": "Upload Your GMAT IInd Attempt Score Card"
+          },
+          {
+            "docId": "6665259de88943d8125242c7",
+            "docTypNm": "Upload Your 12th Mark Sheet"
+          },
+          {
+            "docId": "669e92b143b35e8e040c2585",
+            "docTypNm": "Research Proposal upload file if required"
+          },
+          {
+            "docId": "669e8e8243b35e8e040c1781",
+            "docTypNm": "Upload Your 2nd PG Provisional Degree Certificate"
+          },
+          {
+            "docId": "669e820efaa36fb84b000aa1",
+            "docTypNm": "2nd Upload Your Final Degree Certificate"
+          },
+          {
+            "docId": "66683a912c49c63dd97b7f17",
+            "docTypNm": "Upload DU LLB Entrance Exam Score Card"
+          },
+          {
+            "docId": "666525ad86b084b1cb33fc55",
+            "docTypNm": "Upload Your UG Marks Sheets Transcript"
+          },
+          {
+            "docId": "682633874104d0b10872e69b",
+            "docTypNm": "passport"
+          },
+          {
+            "docId": "669e92c6e7e60ee447e8f4f3",
+            "docTypNm": "Upload Publication File If Required"
+          },
+          {
+            "docId": "669e928de7e60ee447e8f41b",
+            "docTypNm": "Upload Work Experience Certificate"
+          },
+          {
+            "docId": "669e8e765127235a008afbbe",
+            "docTypNm": "Upload Your 2nd PG Marks Sheets Transcript"
+          },
+          {
+            "docId": "666bb1dde26f72522e9bedb6",
+            "docTypNm": "Upload Your NEET UG 2024 Score Card"
+          },
+          {
+            "docId": "6665265586b084b1cb33fc81",
+            "docTypNm": "Upload Your MAT IIIrd Attempt Score Card"
+          },
+          {
+            "docId": "6826411f08a488d308a7d8ba",
+            "docTypNm": "TOFEL Upload Score Card"
+          },
+          {
+            "docId": "669e9187faa36fb84b0036c5",
+            "docTypNm": "Upload Certificate Result Card 2"
+          },
+          {
+            "docId": "6665269b7b5aec8fcbed9fb9",
+            "docTypNm": "Upload Employee ID Card"
+          },
+          {
+            "docId": "66652594e88943d8125242c5",
+            "docTypNm": "Upload Your 10th Mark Sheet"
+          },
+          {
+            "docId": "6665250186b084b1cb33fc48",
+            "docTypNm": "If yes please upload document issued by competent government authority"
+          },
+          {
+            "docId": "6669d0f629593511db393f2a",
+            "docTypNm": "Upload Character Certificate"
+          },
+          {
+            "docId": "666526a345a24bb61223cbcc",
+            "docTypNm": "Upload document issued by respective HR department certifying child details"
+          },
+          {
+            "docId": "6858dfb499c95a8c859554b7",
+            "docTypNm": "Fee Payment Screenshot"
+          },
+          {
+            "docId": "681e4fcef86ba9a004038bfd",
+            "docTypNm": "Upload Your UG Syllabus"
+          },
+          {
+            "docId": "669e91dcfaa36fb84b0037eb",
+            "docTypNm": "Upload letter of fellowship 2"
+          },
+          {
+            "docId": "669e91b35127235a008b0439",
+            "docTypNm": "Upload letter of fellowship 1"
+          },
+          {
+            "docId": "6697750534050ee7c803c734",
+            "docTypNm": "2 Upload Score Card"
+          },
+          {
+            "docId": "6669d116fb5103f825d55873",
+            "docTypNm": "Upload Your 12th Migration Transfer Certificate School Leaving Certificate"
+          },
+          {
+            "docId": "666526cd45a24bb61223cbd3",
+            "docTypNm": "Upload State Government Scholarship Free ships document if any"
+          },
+          {
+            "docId": "6665267b86b084b1cb33fc8c",
+            "docTypNm": "Upload Your GRE Score Card 2"
+          },
+          {
+            "docId": "66c72ad07196c4ca55238f5f",
+            "docTypNm": "Antiragging Affidavit"
+          },
+          {
+            "docId": "669e8e9043b35e8e040c17aa",
+            "docTypNm": "Upload Your 2nd PG Character Certificate PG"
+          },
+          {
+            "docId": "666aae7d498396bd2c1fe95a",
+            "docTypNm": "Upload LSAT India 2024 Scorecard"
+          },
+          {
+            "docId": "6665268a45a24bb61223cbc2",
+            "docTypNm": "Upload Your XAT Score Card"
+          },
+          {
+            "docId": "66c729ce6e33b4ed55eab65b",
+            "docTypNm": "Student Parent Undertaking Form"
+          },
+          {
+            "docId": "669e91e4faa36fb84b003805",
+            "docTypNm": "Upload letter of fellowship 3"
+          },
+          {
+            "docId": "6697672f48cba3541110b34c",
+            "docTypNm": "Upload Your Syllabus Curricula of program for course credit mapping"
+          },
+          {
+            "docId": "66692ca329593511db38073c",
+            "docTypNm": "Upload Your Character Certificate PG"
+          },
+          {
+            "docId": "666529e87b5aec8fcbeda09a",
+            "docTypNm": "Upload Your FORMAL Recent Passport Size Photograph"
+          },
+          {
+            "docId": "666525fb7b5aec8fcbed9f8f",
+            "docTypNm": "Upload Your Character Certificate UG"
+          },
+          {
+            "docId": "666524eb7b5aec8fcbed9f72",
+            "docTypNm": "If yes Please upload a relevant document ie Service Certificate to be issued by the respective Commanding Officer of the unit Head of the Department of respective headquarters in case of serving personnel Copy of PPO in respect of retired personnel Certificate from Zila Sainik Board Dependant ID Card The Ex Servicemen Contributory Health Scheme ECHS Death Certificate of relevant Defence Forces personnel if applicable"
+          },
+          {
+            "docId": "682afb255aefaa2a3e2051c9",
+            "docTypNm": "PHD.ENTANCE.FILE.UPLOAD"
+          },
+          {
+            "docId": "66c72aed6ae450f7021238d6",
+            "docTypNm": "Student Personal Information Form"
+          },
+          {
+            "docId": "669e8ea3faa36fb84b002d09",
+            "docTypNm": "Upload Your 2nd PG Migration Transfer Certificate PG"
+          },
+          {
+            "docId": "666526157b5aec8fcbed9f98",
+            "docTypNm": "Upload Your GMAT Ist Attempt Score Card"
+          },
+          {
+            "docId": "6665237b45a24bb61223cb3e",
+            "docTypNm": "Upload Caste Certificate Schedule Caste Schedule Tribe Other Backward Classes"
+          },
+          {
+            "docId": "684285cc9a5e45895ced8b6c",
+            "docTypNm": "Upload Your Portfolio"
+          },
+          {
+            "docId": "66976961b17e540bc9c8870c",
+            "docTypNm": "Upload Your Semester Year wise Grade Mark Sheets"
+          },
+          {
+            "docId": "666a9dcf64db22eedfcf2988",
+            "docTypNm": "Upload Your SAT Score Card"
+          },
+          {
+            "docId": "666a9dbde95b9610e0b30ac5",
+            "docTypNm": "Upload Your JEE Advanced Score Card"
+          },
+          {
+            "docId": "6665297086b084b1cb33fd75",
+            "docTypNm": "Upload document if applied for any State National International Level Examinations"
+          },
+          {
+            "docId": "6665264c86b084b1cb33fc7d",
+            "docTypNm": "Upload Your MAT IInd Attempt Score Card"
+          },
+          {
+            "docId": "666525ed86b084b1cb33fc62",
+            "docTypNm": "Upload Your Provisional  Final Degree Certificate"
+          },
+          {
+            "docId": "666523b1e88943d8125242b2",
+            "docTypNm": "Upload EWS Economically Weaker Section Certificate"
+          },
+          {
+            "docId": "6665239d45a24bb61223cb48",
+            "docTypNm": "Upload Copy of Passport of Sponsor if admitted under NRI Category"
+          }
+        ],
+        "intakeNme": "",
+        "lang_code": "663474b11dd0e9412a1f793f",
+        "studStsNm": "Active",
+        "stustatus": "Progressed",
+        "PhotoImgID": "668cca14a02942efe9a87fc0",
+        "ComntyCtgry": "66667aabda138f57d09a862a",
+        "payGateways": [],
+        "BatchDetails": "",
+        "ReceiptImgID": "666d4c4231e3c27c3977cb3b",
+        "Qualification": [
+          {
+            "_id": "668c1966b26adcc7e79e8982",
+            "Marksheet": [
+              {
+                "_id": "668c1966b26adcc7e79e8983"
+              }
+            ]
+          }
+        ],
+        "GeneralConfigs": [],
+        "feedbackConfig": [],
+        "shwNotifyRecord": "Y",
+        "shwMinCrdtAlrtMsg": false
+      },
+      "emailNotification": false,
+      "whatsappNotification": false,
+      "createdAt": "2025-11-10T04:20:41.269Z"
+    },
+    {
+      "id": "cmhqpaxl20000lb04bfujoifj",
+      "clerkId": "user_35D4XLUihdznJRdTO9n7Df60URJ",
+      "email": "e23cseu0992@bennett.edu.in",
+      "password": "YlDpf/NQ3iw+jMH7JzIK3o/BN9p6TUMVvKT73cmOhTfDGI4zwbYPbAG6WzQpRr23Aci2tMLg+hNvTLUTA5MDbg==",
+      "userData": {
+        "__v": 9,
+        "_id": "668c1a0cb26adcc7e79eb06a",
+        "pwd": null,
+        "CrAt": "2024-07-08T16:55:40.729Z",
+        "CrBy": "Auto",
+        "InId": "663474b11dd0e9412a1f793f",
+        "MdBy": "Auto",
+        "MoAt": "2025-02-25T04:44:41.035Z",
+        "Name": "LAKSHIT GUPTA",
+        "StFl": "A",
+        "Type": "student",
+        "lpcd": "2025-02-25T04:44:41.035Z",
+        "Email": "e23cseu0992@bennett.edu.in",
+        "frPwDt": "2025-02-25T04:43:23.493Z",
+        "isUpld": false,
+        "lgAtmt": 0,
+        "newPwd": "1aed4d8810dc916a10a6058b4a992279d3f684166f0cd758f55506ed2a388e89",
+        "CamuPin": null,
+        "Student": [
+          {
+            "FNa": "LAKSHIT",
+            "LNa": "GUPTA",
+            "MNa": " ",
+            "_id": "668c1a0cb26adcc7e79eb06b",
+            "InId": "663474b11dd0e9412a1f793f",
+            "StuID": "668c1a0cb26adcc7e79eb066",
+            "ApplnId": "668c1956b26adcc7e79e763d",
+            "CurCrID": "666473aae88943d812522d92",
+            "CurPrID": "6664712a86b084b1cb33e4b2",
+            "ProfileId": "668c1a0cb26adcc7e79eb066",
+            "PhotoImgID": "668cca071432ebeaa0e43654"
+          }
+        ],
+        "instRTL": false,
+        "instLangs": [
+          "TCE_IND_COL"
+        ],
+        "instTheme": "Theme1",
+        "instFntStl": "Bukra",
+        "instFntSze": 1,
+        "isInIdLangPre": true,
+        "instDefaultLang": "TCE_IND_COL",
+        "isEnforceFeedback": false,
+        "enforceFeedbackIds": []
+      },
+      "inUse": true,
+      "stuID": "668c1a0cb26adcc7e79eb066",
+      "cookie": "X-App-Type=student; Max-Age=31536000; Path=/; Expires=Thu, 21 Jan 2027 11:51:56 GMT; SameSite=Lax; connect.sid=s%3AcZKXcDIneayh55iKz6iUvhXNDg81mZ2o.NjC3IVA%2BgfeMzSK%2FFkhMOB22UMtEgW1686DT84a6N6Q; Path=/; Expires=Fri, 20 Feb 2026 11:51:56 GMT; HttpOnly; Secure; SameSite=None",
+      "whatsappNumber": "",
+      "isAdmin": true,
+      "getNotification": true,
+      "allowed": true,
+      "userObject": {
+        "BP": "N",
+        "DOB": "2004-05-26T00:00:00.000Z",
+        "FNa": "LAKSHIT",
+        "Gen": "M",
+        "LNa": "GUPTA",
+        "OID": "663474b11dd0e9412a1f793f",
+        "RTL": false,
+        "Sex": "M",
+        "__v": 0,
+        "_id": "688ba6f7016ae449e3a48c6d",
+        "AcYr": "669291a9e22fa158b82ea968",
+        "CrAt": "2025-07-31T17:25:11.171Z",
+        "CrID": "666473aae88943d812522d92",
+        "Dist": "Ghaziabad",
+        "InId": "663474b11dd0e9412a1f793f",
+        "MoAt": "2025-07-31T17:25:11.171Z",
+        "PrID": "6664712a86b084b1cb33e4b2",
+        "StFl": "A",
+        "blVw": {
+          "blItm": true,
+          "rGpCt": false,
+          "rcptByCtgry": false
+        },
+        "isFE": true,
+        "AdmDt": "2023-08-24",
+        "FatNa": "Sanjay gupta",
+        "Menus": {
+          "Home": true,
+          "Mess": true,
+          "Attdn": true,
+          "Leave": true,
+          "Groups": true,
+          "Holdys": true,
+          "MyInst": true,
+          "Report": true,
+          "CCE_RPT": true,
+          "Gallery": true,
+          "Message": true,
+          "Profile": true,
+          "Project": true,
+          "RPT_CRD": true,
+          "Activity": true,
+          "ExmSchdl": true,
+          "Feedback": true,
+          "RSLT_BTN": true,
+          "StudSrvc": true,
+          "prgrsrep": true,
+          "FinalRslt": true,
+          "Institute": true,
+          "Portfolio": true,
+          "Preenlist": true,
+          "TimeTable": true,
+          "Curriculum": true,
+          "Transcript": true,
+          "myLearning": true,
+          "ClrnceSystm": true,
+          "roomPartner": true,
+          "Notification": true
+        },
+        "Minor": false,
+        "MotNa": "Archana gupta ",
+        "Natnl": "IN",
+        "PinCd": "201001",
+        "SemID": "6674080baa6e1fcb4aedb235",
+        "StuID": "668c1a0cb26adcc7e79eb066",
+        "AcYrNm": "2025-2026",
+        "AdmNum": "E23CSEU0992",
+        "CnAdL1": "3 n 20 Ambedkar road ghaziabad",
+        "CnAdL2": "Ghaziabad",
+        "Comnty": "General",
+        "CrCode": "B.Tech.(CSE)",
+        "CrName": "Bachelor of Technology (Computer Science and Engineering)",
+        "DeptID": "666471d086b084b1cb33e4dc",
+        "Featrs": [
+          {
+            "Cd": "HOD_STF",
+            "AVBL": "1"
+          }
+        ],
+        "InName": "Bennett University",
+        "PrName": "Undergraduate",
+        "StuTyp": "R",
+        "frmPrg": false,
+        "isOfPy": false,
+        "tzOfst": 330,
+        "AplnNum": "E23CSEU0992",
+        "Backlog": "No",
+        "CnAdCty": "Ghaziabad",
+        "CnAdMob": "8588851907",
+        "CnAdTel": "8588851907",
+        "CnEmail": "e23cseu0992@bennett.edu.in",
+        "CrsPlan": "669b714c8326faaf42d4b460",
+        "DepName": "School of Computer Science Engineering & Technology",
+        "FaNtAlv": "Yes",
+        "FatOccp": "Private Sector",
+        "IdMarks": [
+          {
+            "_id": "668c1956b26adcc7e79e7644",
+            "Name": ""
+          },
+          {
+            "_id": "668c1956b26adcc7e79e7643",
+            "Name": ""
+          },
+          {
+            "_id": "668c1956b26adcc7e79e7642",
+            "Name": ""
+          },
+          {
+            "_id": "668c1956b26adcc7e79e7641",
+            "Name": ""
+          }
+        ],
+        "MoNtAlv": "Yes",
+        "MotOccp": "Private Sector",
+        "SemName": "Semester - 5",
+        "YrOfAdm": "66867e5c28712c05d2bea4c8",
+        "address": {
+          "AdL1": "Plot Nos. 8-11",
+          "AdL2": "TechZone II,",
+          "Cnty": "India",
+          "CyTn": "Greater Noida",
+          "EmAd": "info@bennett.edu.in",
+          "PhNo": "0120-7199300",
+          "Stat": "Uttar Pradesh",
+          "Website": "www.bennett.edu.in",
+          "postcode": "201310"
+        },
+        "editPay": "N",
+        "semRstd": "6674080baa6e1fcb4aedb235",
+        "studSts": "A",
+        "AcyrFrDt": "2025-07-01",
+        "AcyrToDt": "2026-06-30",
+        "BoardReq": false,
+        "CmProgID": "688ba6f7016ae449e3a48c6d",
+        "CnAdStat": "Uttar Pradesh",
+        "DeptCode": "SCSET",
+        "Diffabld": "No",
+        "FatAdMob": "8010001816",
+        "FatEmail": "sanjay.aiict@gmail.com",
+        "HstleReq": "true",
+        "MotAdMob": "9654464975",
+        "MotEmail": "archana.atg@gmail.com",
+        "enableV2": true,
+        "pAlwLgns": [
+          "c",
+          "ms"
+        ],
+        "progstdt": "2025-07-31T17:25:10.698Z",
+        "BillCatNm": "",
+        "YrOfAdmNm": "2023-2024",
+        "coursereg": false,
+        "crsPlanNm": "B.Tech CSE Artificial Intelligence",
+        "docRecrds": [
+          {
+            "docId": "6697750f48cba3541110e2ea",
+            "docTypNm": "3 Upload Score Card"
+          },
+          {
+            "docId": "666aae694508a2e0e46a832a",
+            "docTypNm": "Upload CLAT 2024  Scorecard"
+          },
+          {
+            "docId": "666526927b5aec8fcbed9fb5",
+            "docTypNm": "Upload Your CMAT Score Card"
+          },
+          {
+            "docId": "6665262686b084b1cb33fc74",
+            "docTypNm": "Upload Your GMAT IIIrd Attempt Score Card"
+          },
+          {
+            "docId": "6810b6b595fd8b35a8059c87",
+            "docTypNm": "MCA OR M.Sc OR  MIT marksheets"
+          },
+          {
+            "docId": "67f8f0cbf89fabba1b09e9cc",
+            "docTypNm": "BUMAT Scorecard"
+          },
+          {
+            "docId": "669e81f3faa36fb84b000a35",
+            "docTypNm": "Upload Your Final Degree Certificate"
+          },
+          {
+            "docId": "666ec10e8b003bb8f185f028",
+            "docTypNm": "Please upload your copy of Passport"
+          },
+          {
+            "docId": "6665262f86b084b1cb33fc76",
+            "docTypNm": "Upload Your NMAT Score Card"
+          },
+          {
+            "docId": "666525597b5aec8fcbed9f7d",
+            "docTypNm": "If yes please upload copy of Ration Card In absence of ration card candidate shall provide a declaration on Non Judicial Stamp Paper of INR 100"
+          },
+          {
+            "docId": "6665238a7b5aec8fcbed9f61",
+            "docTypNm": "Upload Sponsorship Certificate if admitted under NRI Category"
+          },
+          {
+            "docId": "669e9195faa36fb84b003713",
+            "docTypNm": "Upload Certificate Result Card 3"
+          },
+          {
+            "docId": "6697671ab17e540bc9c87f5e",
+            "docTypNm": "Upload Your Provisional Final Diploma Certificate"
+          },
+          {
+            "docId": "66692cb1fb5103f825d40c1f",
+            "docTypNm": "Upload Your Migration  Transfer Certificate PG"
+          },
+          {
+            "docId": "66683abcbe421fc62078d130",
+            "docTypNm": "Upload Your LSAT 2024 India Score Card"
+          },
+          {
+            "docId": "66683aa12c49c63dd97b7f3f",
+            "docTypNm": "Upload CLAT PG Entrance Test Score Card"
+          },
+          {
+            "docId": "6665322786b084b1cb33ff42",
+            "docTypNm": "Kashmiri Migrant If yes please upload document issued by competent government authority"
+          },
+          {
+            "docId": "666529dd86b084b1cb33fd7d",
+            "docTypNm": "Medical Certificate"
+          },
+          {
+            "docId": "666529517b5aec8fcbeda08f",
+            "docTypNm": "Upload Central Government Scholarship Free ships if any"
+          },
+          {
+            "docId": "680f5cb810fd733f50e776f5",
+            "docTypNm": "NID"
+          },
+          {
+            "docId": "669e8205e7e60ee447e8c4d7",
+            "docTypNm": "2nd Upload Your UG Marks Sheets Transcript"
+          },
+          {
+            "docId": "6669d0e329593511db393f1a",
+            "docTypNm": "Upload Your 12th Pass Certificate"
+          },
+          {
+            "docId": "666716fe114cc7861cc7bb74",
+            "docTypNm": "Upload Provisional Admission Offer Letter"
+          },
+          {
+            "docId": "6665299a45a24bb61223ccaf",
+            "docTypNm": "Upload Award Certificate at State National International Level Sports if any"
+          },
+          {
+            "docId": "6665266645a24bb61223cbb8",
+            "docTypNm": "Upload Your GRE Score Card 1"
+          },
+          {
+            "docId": "6665265d86b084b1cb33fc84",
+            "docTypNm": "Upload Your MAT IVth Attempt Score Card"
+          },
+          {
+            "docId": "6826413b08a488d308a7d8c3",
+            "docTypNm": "IELTS Upload Score Card"
+          },
+          {
+            "docId": "681e4fc9448fc4a46260f061",
+            "docTypNm": "Upload Your Diploma. UG Mark Sheet. Transcript"
+          },
+          {
+            "docId": "680f5cc2a7caec37623e64a2",
+            "docTypNm": "NIFT"
+          },
+          {
+            "docId": "67f7cbca4e9ce42a0e9bad74",
+            "docTypNm": "SAT Upload your SAT Scorecard"
+          },
+          {
+            "docId": "67ee54a91ca0a05e105e0d0e",
+            "docTypNm": "Upload Quota document"
+          },
+          {
+            "docId": "669e91ec5127235a008b04ed",
+            "docTypNm": "Upload letter of fellowship 4"
+          },
+          {
+            "docId": "669e91a243b35e8e040c2225",
+            "docTypNm": "Upload Certificate Result Card 4"
+          },
+          {
+            "docId": "669766fd34050ee7c80391c2",
+            "docTypNm": "Upload your Grade Mark Sheets of Diploma in Engineering"
+          },
+          {
+            "docId": "666a9cca7b3cbcba278a9f60",
+            "docTypNm": "Upload Your JEE Main Score Card"
+          },
+          {
+            "docId": "66692cc2c949edefdae54e2a",
+            "docTypNm": "Upload Your GATE Exam Score Card"
+          },
+          {
+            "docId": "6665260d86b084b1cb33fc6c",
+            "docTypNm": "Upload Your Migration Transfer Certificate UG"
+          },
+          {
+            "docId": "666525277b5aec8fcbed9f75",
+            "docTypNm": "If yes please upload any one of the documents PAN Card Aadhar Card Passport of Sibling"
+          },
+          {
+            "docId": "669e91595127235a008b0369",
+            "docTypNm": "Upload Your M.Phil Mark Sheet"
+          },
+          {
+            "docId": "66976d5934050ee7c803a800",
+            "docTypNm": "Upload Your PG Semester Year wise Grade Mark Sheets"
+          },
+          {
+            "docId": "666a9ddce95b9610e0b30b16",
+            "docTypNm": "Upload CUET Score Card"
+          },
+          {
+            "docId": "666529fd7b5aec8fcbeda0a0",
+            "docTypNm": "Parent Signature"
+          },
+          {
+            "docId": "666526b445a24bb61223cbd1",
+            "docTypNm": "Upload UG PG Degree Certificate issued by Bennett University"
+          },
+          {
+            "docId": "680f5cce2c0186e494ff448f",
+            "docTypNm": "UCEED"
+          },
+          {
+            "docId": "67ed19441a15201fd86ca213",
+            "docTypNm": "Sibling Document"
+          },
+          {
+            "docId": "669e9278faa36fb84b0039cb",
+            "docTypNm": "4 Upload Score Card"
+          },
+          {
+            "docId": "669e9171faa36fb84b003693",
+            "docTypNm": "Upload Certificate Result Card 1"
+          },
+          {
+            "docId": "66977812b17e540bc9c8b9a8",
+            "docTypNm": "Upload Your All academic transcripts NOC from the existing PhD supervisor guide All provisional RAC reports"
+          },
+          {
+            "docId": "669774fa48cba3541110e2a5",
+            "docTypNm": "1 Upload Score Card"
+          },
+          {
+            "docId": "66692d5bfb5103f825d40dc9",
+            "docTypNm": "Upload Your Provisional  Final Degree Certificate PG"
+          },
+          {
+            "docId": "66692c70fb5103f825d40ba7",
+            "docTypNm": "Upload Your PG Marks Sheets  Transcript"
+          },
+          {
+            "docId": "666529f47b5aec8fcbeda09e",
+            "docTypNm": "Student Signature"
+          },
+          {
+            "docId": "666529d345a24bb61223ccb2",
+            "docTypNm": "Upload Award Certificate at State National International Level Cultural Activities if any"
+          },
+          {
+            "docId": "6665268286b084b1cb33fc8e",
+            "docTypNm": "Upload Your GRE Score Card 3"
+          },
+          {
+            "docId": "6665264486b084b1cb33fc7b",
+            "docTypNm": "Upload Your MAT Ist Attempt Score Card"
+          },
+          {
+            "docId": "6665263c86b084b1cb33fc79",
+            "docTypNm": "Upload Your CAT Score Card"
+          },
+          {
+            "docId": "6665261d7b5aec8fcbed9f9d",
+            "docTypNm": "Upload Your GMAT IInd Attempt Score Card"
+          },
+          {
+            "docId": "6665259de88943d8125242c7",
+            "docTypNm": "Upload Your 12th Mark Sheet"
+          },
+          {
+            "docId": "669e92b143b35e8e040c2585",
+            "docTypNm": "Research Proposal upload file if required"
+          },
+          {
+            "docId": "669e8e8243b35e8e040c1781",
+            "docTypNm": "Upload Your 2nd PG Provisional Degree Certificate"
+          },
+          {
+            "docId": "669e820efaa36fb84b000aa1",
+            "docTypNm": "2nd Upload Your Final Degree Certificate"
+          },
+          {
+            "docId": "66683a912c49c63dd97b7f17",
+            "docTypNm": "Upload DU LLB Entrance Exam Score Card"
+          },
+          {
+            "docId": "666525ad86b084b1cb33fc55",
+            "docTypNm": "Upload Your UG Marks Sheets Transcript"
+          },
+          {
+            "docId": "682633874104d0b10872e69b",
+            "docTypNm": "passport"
+          },
+          {
+            "docId": "669e92c6e7e60ee447e8f4f3",
+            "docTypNm": "Upload Publication File If Required"
+          },
+          {
+            "docId": "669e928de7e60ee447e8f41b",
+            "docTypNm": "Upload Work Experience Certificate"
+          },
+          {
+            "docId": "669e8e765127235a008afbbe",
+            "docTypNm": "Upload Your 2nd PG Marks Sheets Transcript"
+          },
+          {
+            "docId": "666bb1dde26f72522e9bedb6",
+            "docTypNm": "Upload Your NEET UG 2024 Score Card"
+          },
+          {
+            "docId": "6665265586b084b1cb33fc81",
+            "docTypNm": "Upload Your MAT IIIrd Attempt Score Card"
+          },
+          {
+            "docId": "6826411f08a488d308a7d8ba",
+            "docTypNm": "TOFEL Upload Score Card"
+          },
+          {
+            "docId": "669e9187faa36fb84b0036c5",
+            "docTypNm": "Upload Certificate Result Card 2"
+          },
+          {
+            "docId": "6665269b7b5aec8fcbed9fb9",
+            "docTypNm": "Upload Employee ID Card"
+          },
+          {
+            "docId": "66652594e88943d8125242c5",
+            "docTypNm": "Upload Your 10th Mark Sheet"
+          },
+          {
+            "docId": "6665250186b084b1cb33fc48",
+            "docTypNm": "If yes please upload document issued by competent government authority"
+          },
+          {
+            "docId": "6669d0f629593511db393f2a",
+            "docTypNm": "Upload Character Certificate"
+          },
+          {
+            "docId": "666526a345a24bb61223cbcc",
+            "docTypNm": "Upload document issued by respective HR department certifying child details"
+          },
+          {
+            "docId": "6858dfb499c95a8c859554b7",
+            "docTypNm": "Fee Payment Screenshot"
+          },
+          {
+            "docId": "681e4fcef86ba9a004038bfd",
+            "docTypNm": "Upload Your UG Syllabus"
+          },
+          {
+            "docId": "669e91dcfaa36fb84b0037eb",
+            "docTypNm": "Upload letter of fellowship 2"
+          },
+          {
+            "docId": "669e91b35127235a008b0439",
+            "docTypNm": "Upload letter of fellowship 1"
+          },
+          {
+            "docId": "6697750534050ee7c803c734",
+            "docTypNm": "2 Upload Score Card"
+          },
+          {
+            "docId": "6669d116fb5103f825d55873",
+            "docTypNm": "Upload Your 12th Migration Transfer Certificate School Leaving Certificate"
+          },
+          {
+            "docId": "666526cd45a24bb61223cbd3",
+            "docTypNm": "Upload State Government Scholarship Free ships document if any"
+          },
+          {
+            "docId": "6665267b86b084b1cb33fc8c",
+            "docTypNm": "Upload Your GRE Score Card 2"
+          },
+          {
+            "docId": "66c72ad07196c4ca55238f5f",
+            "docTypNm": "Antiragging Affidavit"
+          },
+          {
+            "docId": "669e8e9043b35e8e040c17aa",
+            "docTypNm": "Upload Your 2nd PG Character Certificate PG"
+          },
+          {
+            "docId": "666aae7d498396bd2c1fe95a",
+            "docTypNm": "Upload LSAT India 2024 Scorecard"
+          },
+          {
+            "docId": "6665268a45a24bb61223cbc2",
+            "docTypNm": "Upload Your XAT Score Card"
+          },
+          {
+            "docId": "66c729ce6e33b4ed55eab65b",
+            "docTypNm": "Student Parent Undertaking Form"
+          },
+          {
+            "docId": "669e91e4faa36fb84b003805",
+            "docTypNm": "Upload letter of fellowship 3"
+          },
+          {
+            "docId": "6697672f48cba3541110b34c",
+            "docTypNm": "Upload Your Syllabus Curricula of program for course credit mapping"
+          },
+          {
+            "docId": "66692ca329593511db38073c",
+            "docTypNm": "Upload Your Character Certificate PG"
+          },
+          {
+            "docId": "666529e87b5aec8fcbeda09a",
+            "docTypNm": "Upload Your FORMAL Recent Passport Size Photograph"
+          },
+          {
+            "docId": "666525fb7b5aec8fcbed9f8f",
+            "docTypNm": "Upload Your Character Certificate UG"
+          },
+          {
+            "docId": "666524eb7b5aec8fcbed9f72",
+            "docTypNm": "If yes Please upload a relevant document ie Service Certificate to be issued by the respective Commanding Officer of the unit Head of the Department of respective headquarters in case of serving personnel Copy of PPO in respect of retired personnel Certificate from Zila Sainik Board Dependant ID Card The Ex Servicemen Contributory Health Scheme ECHS Death Certificate of relevant Defence Forces personnel if applicable"
+          },
+          {
+            "docId": "682afb255aefaa2a3e2051c9",
+            "docTypNm": "PHD.ENTANCE.FILE.UPLOAD"
+          },
+          {
+            "docId": "66c72aed6ae450f7021238d6",
+            "docTypNm": "Student Personal Information Form"
+          },
+          {
+            "docId": "669e8ea3faa36fb84b002d09",
+            "docTypNm": "Upload Your 2nd PG Migration Transfer Certificate PG"
+          },
+          {
+            "docId": "666526157b5aec8fcbed9f98",
+            "docTypNm": "Upload Your GMAT Ist Attempt Score Card"
+          },
+          {
+            "docId": "6665237b45a24bb61223cb3e",
+            "docTypNm": "Upload Caste Certificate Schedule Caste Schedule Tribe Other Backward Classes"
+          },
+          {
+            "docId": "684285cc9a5e45895ced8b6c",
+            "docTypNm": "Upload Your Portfolio"
+          },
+          {
+            "docId": "66976961b17e540bc9c8870c",
+            "docTypNm": "Upload Your Semester Year wise Grade Mark Sheets"
+          },
+          {
+            "docId": "666a9dcf64db22eedfcf2988",
+            "docTypNm": "Upload Your SAT Score Card"
+          },
+          {
+            "docId": "666a9dbde95b9610e0b30ac5",
+            "docTypNm": "Upload Your JEE Advanced Score Card"
+          },
+          {
+            "docId": "6665297086b084b1cb33fd75",
+            "docTypNm": "Upload document if applied for any State National International Level Examinations"
+          },
+          {
+            "docId": "6665264c86b084b1cb33fc7d",
+            "docTypNm": "Upload Your MAT IInd Attempt Score Card"
+          },
+          {
+            "docId": "666525ed86b084b1cb33fc62",
+            "docTypNm": "Upload Your Provisional  Final Degree Certificate"
+          },
+          {
+            "docId": "666523b1e88943d8125242b2",
+            "docTypNm": "Upload EWS Economically Weaker Section Certificate"
+          },
+          {
+            "docId": "6665239d45a24bb61223cb48",
+            "docTypNm": "Upload Copy of Passport of Sponsor if admitted under NRI Category"
+          }
+        ],
+        "intakeNme": "",
+        "lang_code": "663474b11dd0e9412a1f793f",
+        "studStsNm": "Active",
+        "stustatus": "Progressed",
+        "PhotoImgID": "668cca071432ebeaa0e43654",
+        "ComntyCtgry": "66667aabda138f57d09a862a",
+        "payGateways": [],
+        "BatchDetails": "",
+        "ReceiptImgID": "666d4c4231e3c27c3977cb3b",
+        "Qualification": [
+          {
+            "_id": "668c1956b26adcc7e79e763f",
+            "Marksheet": [
+              {
+                "_id": "668c1956b26adcc7e79e7640"
+              }
+            ]
+          }
+        ],
+        "GeneralConfigs": [],
+        "feedbackConfig": [],
+        "shwNotifyRecord": "Y",
+        "shwMinCrdtAlrtMsg": false
+      },
+      "emailNotification": true,
+      "whatsappNotification": false,
+      "createdAt": "2025-11-08T19:52:10.876Z"
+    },
+    {
+      "id": "cmknte69j0000l104lechhqfv",
+      "clerkId": "user_38YnWygXVDEuQAwJq6cCkKuh5TO",
+      "email": "E23CSEU1253@bennett.edu.in",
+      "password": "gtiglUNu",
+      "userData": {
+        "__v": 7,
+        "_id": "668c1a08b26adcc7e79eaf1c",
+        "pwd": null,
+        "CrAt": "2024-07-08T16:55:36.646Z",
+        "CrBy": "Auto",
+        "InId": "663474b11dd0e9412a1f793f",
+        "MdBy": "Auto",
+        "MoAt": "2025-06-18T07:52:25.869Z",
+        "Name": "MAHAK TANEJA",
+        "StFl": "A",
+        "Type": "student",
+        "lpcd": "2025-06-18T07:52:25.869Z",
+        "Email": "e23cseu1253@bennett.edu.in",
+        "uPref": {
+          "theme": "Theme1"
+        },
+        "frPwDt": "2025-06-18T07:50:34.060Z",
+        "isUpld": false,
+        "lgAtmt": 0,
+        "newPwd": "a16285c5532a01ffa944eb7cbf5c9f5411df4567327120259be3e9a01b42b951",
+        "CamuPin": null,
+        "Student": [
+          {
+            "FNa": "MAHAK",
+            "LNa": "TANEJA",
+            "MNa": " ",
+            "_id": "668c1a08b26adcc7e79eaf1d",
+            "InId": "663474b11dd0e9412a1f793f",
+            "StuID": "668c1a08b26adcc7e79eaf18",
+            "ApplnId": "668c1954b26adcc7e79e7495",
+            "CurCrID": "666473aae88943d812522d92",
+            "CurPrID": "6664712a86b084b1cb33e4b2",
+            "ProfileId": "668c1a08b26adcc7e79eaf18",
+            "PhotoImgID": "668cca541432ebeaa0e438bc"
+          }
+        ],
+        "instRTL": false,
+        "instLangs": [
+          "TCE_IND_COL"
+        ],
+        "instTheme": "Theme1",
+        "instFntStl": "Bukra",
+        "instFntSze": 1,
+        "isInIdLangPre": true,
+        "instDefaultLang": "TCE_IND_COL",
+        "isEnforceFeedback": false,
+        "enforceFeedbackIds": []
+      },
+      "inUse": true,
+      "stuID": "668c1a08b26adcc7e79eaf18",
+      "cookie": "X-App-Type=student; Max-Age=31536000; Path=/; Expires=Thu, 21 Jan 2027 11:52:53 GMT; SameSite=Lax; connect.sid=s%3AW63g1VPlzS3Ur1gw9ev7BgGBRadW3hx0.zAY6WW6gBlD84zPrMUxr4X1amj0%2FHrImQdvj%2Fr1RexI; Path=/; Expires=Fri, 20 Feb 2026 11:52:53 GMT; HttpOnly; Secure; SameSite=None",
+      "whatsappNumber": "9205036624",
+      "isAdmin": false,
+      "getNotification": false,
+      "allowed": true,
+      "userObject": {},
+      "emailNotification": false,
+      "whatsappNotification": false,
+      "createdAt": "2026-01-21T09:22:29.042Z"
+    },
+    {
+      "id": "cmhsn8jlj0000jp04hwdfl1os",
+      "clerkId": "user_35Gudgl93ShiJaQzTa2Wzyvfg16",
+      "email": "E23CSEU0997@bennett.edu.in",
+      "password": "RrNmzAOt",
+      "userData": {
+        "__v": 18,
+        "_id": "668c1a10b26adcc7e79eb1af",
+        "pwd": null,
+        "CrAt": "2024-07-08T16:55:44.317Z",
+        "CrBy": "Auto",
+        "InId": "663474b11dd0e9412a1f793f",
+        "MdBy": "Auto",
+        "MoAt": "2025-09-23T11:39:28.637Z",
+        "Name": "KRISH JAIN",
+        "StFl": "A",
+        "Type": "student",
+        "lpcd": "2025-09-23T11:39:28.637Z",
+        "Email": "e23cseu0997@bennett.edu.in",
+        "frPwDt": "2025-09-23T11:36:57.800Z",
+        "isUpld": false,
+        "lgAtmt": 0,
+        "newPwd": "7d5b04219cb2297763a7b253a64f3dcb341019302498da12ff300c471527432c",
+        "CamuPin": null,
+        "Student": [
+          {
+            "FNa": "KRISH",
+            "LNa": "JAIN",
+            "MNa": " ",
+            "_id": "668c1a10b26adcc7e79eb1b0",
+            "InId": "663474b11dd0e9412a1f793f",
+            "StuID": "668c1a10b26adcc7e79eb1ab",
+            "ApplnId": "668c1957b26adcc7e79e77e2",
+            "CurCrID": "666473aae88943d812522d92",
+            "CurPrID": "6664712a86b084b1cb33e4b2",
+            "ProfileId": "668c1a10b26adcc7e79eb1ab",
+            "PhotoImgID": "668cca14a02942efe9a87fa6"
+          }
+        ],
+        "instRTL": false,
+        "instLangs": [
+          "TCE_IND_COL"
+        ],
+        "instTheme": "Theme1",
+        "instFntStl": "Bukra",
+        "instFntSze": 1,
+        "isInIdLangPre": true,
+        "instDefaultLang": "TCE_IND_COL",
+        "isEnforceFeedback": false,
+        "enforceFeedbackIds": []
+      },
+      "inUse": true,
+      "stuID": "668c1a10b26adcc7e79eb1ab",
+      "cookie": "X-App-Type=student; Max-Age=31536000; Path=/; Expires=Thu, 21 Jan 2027 11:52:09 GMT; SameSite=Lax; connect.sid=s%3A_IJ8-u17m3oCO78j1Wqim9x88UtekkNX.itrQnry9%2BViF8fNdQkzPRtWLOMwc6JUPrBveJkFMuOI; Path=/; Expires=Fri, 20 Feb 2026 11:52:09 GMT; HttpOnly; Secure; SameSite=None",
+      "whatsappNumber": "",
+      "isAdmin": false,
+      "getNotification": false,
+      "allowed": true,
+      "userObject": {
+        "BP": "N",
+        "DOB": "2005-10-02T00:00:00.000Z",
+        "FNa": "KRISH",
+        "Gen": "M",
+        "LNa": "JAIN",
+        "OID": "663474b11dd0e9412a1f793f",
+        "RTL": false,
+        "Sex": "M",
+        "__v": 0,
+        "_id": "695a0a637f01e779b54bf6f7",
+        "AcYr": "669291a9e22fa158b82ea968",
+        "CrAt": "2026-01-04T06:36:19.528Z",
+        "CrID": "666473aae88943d812522d92",
+        "Dist": "Haridwar",
+        "InId": "663474b11dd0e9412a1f793f",
+        "MoAt": "2026-01-04T06:36:19.528Z",
+        "PrID": "6664712a86b084b1cb33e4b2",
+        "StFl": "A",
+        "blVw": {
+          "blItm": true,
+          "rGpCt": false,
+          "invPay": false,
+          "rcptByCtgry": false
+        },
+        "isFE": true,
+        "AdmDt": "2023-08-24",
+        "FatNa": "MANOJ JAIN",
+        "Menus": {
+          "Home": true,
+          "Mess": true,
+          "Attdn": true,
+          "Leave": true,
+          "Groups": true,
+          "Holdys": true,
+          "MyInst": true,
+          "Report": true,
+          "CCE_RPT": true,
+          "Gallery": true,
+          "Message": true,
+          "Profile": true,
+          "Project": true,
+          "RPT_CRD": true,
+          "Activity": true,
+          "ExmSchdl": true,
+          "Feedback": true,
+          "RSLT_BTN": true,
+          "StudSrvc": true,
+          "prgrsrep": true,
+          "FinalRslt": true,
+          "Institute": true,
+          "Portfolio": true,
+          "Preenlist": true,
+          "TimeTable": true,
+          "Curriculum": true,
+          "Transcript": true,
+          "myLearning": true,
+          "ClrnceSystm": true,
+          "roomPartner": true,
+          "Notification": true
+        },
+        "Minor": false,
+        "MotNa": "NEELIMA JAIN ",
+        "Natnl": "IN",
+        "PinCd": "247667",
+        "SemID": "66740833560d2c34030e0758",
+        "StuID": "668c1a10b26adcc7e79eb1ab",
+        "AcYrNm": "2025-2026",
+        "AdmNum": "E23CSEU0997",
+        "CnAdL1": "80/2, 2 civil lines",
+        "CnAdL2": "Roorkee",
+        "Comnty": "General",
+        "CrCode": "B.Tech.(CSE)",
+        "CrName": "Bachelor of Technology (Computer Science and Engineering)",
+        "DeptID": "666471d086b084b1cb33e4dc",
+        "Featrs": [
+          {
+            "Cd": "HOD_STF",
+            "AVBL": "1"
+          }
+        ],
+        "InName": "Bennett University",
+        "PrName": "Undergraduate",
+        "StuTyp": "R",
+        "bnkCrd": "",
+        "frmPrg": false,
+        "isOfPy": false,
+        "tzOfst": 330,
+        "AplnNum": "E23CSEU0997",
+        "Backlog": "No",
+        "CnAdCty": "Haridwar",
+        "CnAdMob": "8630892026",
+        "CnAdTel": "8630892026",
+        "CnEmail": "e23cseu0997@bennett.edu.in",
+        "CrsPlan": "669b714c8326faaf42d4b460",
+        "DepName": "School of Computer Science Engineering & Technology",
+        "FaNtAlv": "Yes",
+        "FatOccp": "Private Sector",
+        "IdMarks": [
+          {
+            "_id": "668c1957b26adcc7e79e77e9",
+            "Name": ""
+          },
+          {
+            "_id": "668c1957b26adcc7e79e77e8",
+            "Name": ""
+          },
+          {
+            "_id": "668c1957b26adcc7e79e77e7",
+            "Name": ""
+          },
+          {
+            "_id": "668c1957b26adcc7e79e77e6",
+            "Name": ""
+          }
+        ],
+        "MoNtAlv": "Yes",
+        "MotOccp": "HOME MAKER",
+        "SemName": "Semester - 6",
+        "YrOfAdm": "66867e5c28712c05d2bea4c8",
+        "address": {
+          "AdL1": "Plot Nos. 8-11",
+          "AdL2": "TechZone II,",
+          "Cnty": "India",
+          "CyTn": "Greater Noida",
+          "EmAd": "info@bennett.edu.in",
+          "PhNo": "0120-7199300",
+          "Stat": "Uttar Pradesh",
+          "Website": "www.bennett.edu.in",
+          "postcode": "201310"
+        },
+        "editPay": "N",
+        "semRstd": "66740833560d2c34030e0758",
+        "studSts": "A",
+        "AcyrFrDt": "2025-07-01",
+        "AcyrToDt": "2026-06-30",
+        "BoardReq": false,
+        "CmProgID": "695a0a637f01e779b54bf6f7",
+        "CnAdStat": "Uttarakhand",
+        "DeptCode": "SCSET",
+        "Diffabld": "No",
+        "FatAdMob": "7060083068",
+        "FatEmail": "manojain.2005@gmail.com",
+        "HstleReq": "true",
+        "MotAdMob": "9997743068",
+        "MotEmail": "jainkrish2119@gmail.com",
+        "enableV2": true,
+        "pAlwLgns": [
+          "c",
+          "ms"
+        ],
+        "progstdt": "2026-01-04T06:36:19.334Z",
+        "BillCatNm": "",
+        "YrOfAdmNm": "2023-2024",
+        "coursereg": false,
+        "crsPlanNm": "B.Tech CSE Artificial Intelligence",
+        "docRecrds": [
+          {
+            "docId": "6697750f48cba3541110e2ea",
+            "docTypNm": "3 Upload Score Card"
+          },
+          {
+            "docId": "666aae694508a2e0e46a832a",
+            "docTypNm": "Upload CLAT 2024  Scorecard"
+          },
+          {
+            "docId": "666526927b5aec8fcbed9fb5",
+            "docTypNm": "Upload Your CMAT Score Card"
+          },
+          {
+            "docId": "6665262686b084b1cb33fc74",
+            "docTypNm": "Upload Your GMAT IIIrd Attempt Score Card"
+          },
+          {
+            "docId": "6810b6b595fd8b35a8059c87",
+            "docTypNm": "MCA OR M.Sc OR  MIT marksheets"
+          },
+          {
+            "docId": "67f8f0cbf89fabba1b09e9cc",
+            "docTypNm": "BUMAT Scorecard"
+          },
+          {
+            "docId": "669e81f3faa36fb84b000a35",
+            "docTypNm": "Upload Your Final Degree Certificate"
+          },
+          {
+            "docId": "666ec10e8b003bb8f185f028",
+            "docTypNm": "Please upload your copy of Passport"
+          },
+          {
+            "docId": "6665262f86b084b1cb33fc76",
+            "docTypNm": "Upload Your NMAT Score Card"
+          },
+          {
+            "docId": "666525597b5aec8fcbed9f7d",
+            "docTypNm": "If yes please upload copy of Ration Card In absence of ration card candidate shall provide a declaration on Non Judicial Stamp Paper of INR 100"
+          },
+          {
+            "docId": "6665238a7b5aec8fcbed9f61",
+            "docTypNm": "Upload Sponsorship Certificate if admitted under NRI Category"
+          },
+          {
+            "docId": "669e9195faa36fb84b003713",
+            "docTypNm": "Upload Certificate Result Card 3"
+          },
+          {
+            "docId": "6697671ab17e540bc9c87f5e",
+            "docTypNm": "Upload Your Provisional Final Diploma Certificate"
+          },
+          {
+            "docId": "66692cb1fb5103f825d40c1f",
+            "docTypNm": "Upload Your Migration  Transfer Certificate PG"
+          },
+          {
+            "docId": "66683abcbe421fc62078d130",
+            "docTypNm": "Upload Your LSAT 2024 India Score Card"
+          },
+          {
+            "docId": "66683aa12c49c63dd97b7f3f",
+            "docTypNm": "Upload CLAT PG Entrance Test Score Card"
+          },
+          {
+            "docId": "6665322786b084b1cb33ff42",
+            "docTypNm": "Kashmiri Migrant If yes please upload document issued by competent government authority"
+          },
+          {
+            "docId": "666529dd86b084b1cb33fd7d",
+            "docTypNm": "Medical Certificate"
+          },
+          {
+            "docId": "666529517b5aec8fcbeda08f",
+            "docTypNm": "Upload Central Government Scholarship Free ships if any"
+          },
+          {
+            "docId": "680f5cb810fd733f50e776f5",
+            "docTypNm": "NID"
+          },
+          {
+            "docId": "669e8205e7e60ee447e8c4d7",
+            "docTypNm": "2nd Upload Your UG Marks Sheets Transcript"
+          },
+          {
+            "docId": "6669d0e329593511db393f1a",
+            "docTypNm": "Upload Your 12th Pass Certificate"
+          },
+          {
+            "docId": "666716fe114cc7861cc7bb74",
+            "docTypNm": "Upload Provisional Admission Offer Letter"
+          },
+          {
+            "docId": "6665299a45a24bb61223ccaf",
+            "docTypNm": "Upload Award Certificate at State National International Level Sports if any"
+          },
+          {
+            "docId": "6665266645a24bb61223cbb8",
+            "docTypNm": "Upload Your GRE Score Card 1"
+          },
+          {
+            "docId": "6665265d86b084b1cb33fc84",
+            "docTypNm": "Upload Your MAT IVth Attempt Score Card"
+          },
+          {
+            "docId": "6826413b08a488d308a7d8c3",
+            "docTypNm": "IELTS Upload Score Card"
+          },
+          {
+            "docId": "681e4fc9448fc4a46260f061",
+            "docTypNm": "Upload Your Diploma. UG Mark Sheet. Transcript"
+          },
+          {
+            "docId": "680f5cc2a7caec37623e64a2",
+            "docTypNm": "NIFT"
+          },
+          {
+            "docId": "67f7cbca4e9ce42a0e9bad74",
+            "docTypNm": "SAT Upload your SAT Scorecard"
+          },
+          {
+            "docId": "67ee54a91ca0a05e105e0d0e",
+            "docTypNm": "Upload Quota document"
+          },
+          {
+            "docId": "669e91ec5127235a008b04ed",
+            "docTypNm": "Upload letter of fellowship 4"
+          },
+          {
+            "docId": "669e91a243b35e8e040c2225",
+            "docTypNm": "Upload Certificate Result Card 4"
+          },
+          {
+            "docId": "669766fd34050ee7c80391c2",
+            "docTypNm": "Upload your Grade Mark Sheets of Diploma in Engineering"
+          },
+          {
+            "docId": "666a9cca7b3cbcba278a9f60",
+            "docTypNm": "Upload Your JEE Main Score Card"
+          },
+          {
+            "docId": "66692cc2c949edefdae54e2a",
+            "docTypNm": "Upload Your GATE Exam Score Card"
+          },
+          {
+            "docId": "6665260d86b084b1cb33fc6c",
+            "docTypNm": "Upload Your Migration Transfer Certificate UG"
+          },
+          {
+            "docId": "666525277b5aec8fcbed9f75",
+            "docTypNm": "If yes please upload any one of the documents PAN Card Aadhar Card Passport of Sibling"
+          },
+          {
+            "docId": "669e91595127235a008b0369",
+            "docTypNm": "Upload Your M.Phil Mark Sheet"
+          },
+          {
+            "docId": "66976d5934050ee7c803a800",
+            "docTypNm": "Upload Your PG Semester Year wise Grade Mark Sheets"
+          },
+          {
+            "docId": "666a9ddce95b9610e0b30b16",
+            "docTypNm": "Upload CUET Score Card"
+          },
+          {
+            "docId": "666529fd7b5aec8fcbeda0a0",
+            "docTypNm": "Parent Signature"
+          },
+          {
+            "docId": "666526b445a24bb61223cbd1",
+            "docTypNm": "Upload UG PG Degree Certificate issued by Bennett University"
+          },
+          {
+            "docId": "680f5cce2c0186e494ff448f",
+            "docTypNm": "UCEED"
+          },
+          {
+            "docId": "67ed19441a15201fd86ca213",
+            "docTypNm": "Sibling Document"
+          },
+          {
+            "docId": "669e9278faa36fb84b0039cb",
+            "docTypNm": "4 Upload Score Card"
+          },
+          {
+            "docId": "669e9171faa36fb84b003693",
+            "docTypNm": "Upload Certificate Result Card 1"
+          },
+          {
+            "docId": "66977812b17e540bc9c8b9a8",
+            "docTypNm": "Upload Your All academic transcripts NOC from the existing PhD supervisor guide All provisional RAC reports"
+          },
+          {
+            "docId": "669774fa48cba3541110e2a5",
+            "docTypNm": "1 Upload Score Card"
+          },
+          {
+            "docId": "66692d5bfb5103f825d40dc9",
+            "docTypNm": "Upload Your Provisional  Final Degree Certificate PG"
+          },
+          {
+            "docId": "66692c70fb5103f825d40ba7",
+            "docTypNm": "Upload Your PG Marks Sheets  Transcript"
+          },
+          {
+            "docId": "666529f47b5aec8fcbeda09e",
+            "docTypNm": "Student Signature"
+          },
+          {
+            "docId": "666529d345a24bb61223ccb2",
+            "docTypNm": "Upload Award Certificate at State National International Level Cultural Activities if any"
+          },
+          {
+            "docId": "6665268286b084b1cb33fc8e",
+            "docTypNm": "Upload Your GRE Score Card 3"
+          },
+          {
+            "docId": "6665264486b084b1cb33fc7b",
+            "docTypNm": "Upload Your MAT Ist Attempt Score Card"
+          },
+          {
+            "docId": "6665263c86b084b1cb33fc79",
+            "docTypNm": "Upload Your CAT Score Card"
+          },
+          {
+            "docId": "6665261d7b5aec8fcbed9f9d",
+            "docTypNm": "Upload Your GMAT IInd Attempt Score Card"
+          },
+          {
+            "docId": "6665259de88943d8125242c7",
+            "docTypNm": "Upload Your 12th Mark Sheet"
+          },
+          {
+            "docId": "669e92b143b35e8e040c2585",
+            "docTypNm": "Research Proposal upload file if required"
+          },
+          {
+            "docId": "669e8e8243b35e8e040c1781",
+            "docTypNm": "Upload Your 2nd PG Provisional Degree Certificate"
+          },
+          {
+            "docId": "669e820efaa36fb84b000aa1",
+            "docTypNm": "2nd Upload Your Final Degree Certificate"
+          },
+          {
+            "docId": "66683a912c49c63dd97b7f17",
+            "docTypNm": "Upload DU LLB Entrance Exam Score Card"
+          },
+          {
+            "docId": "666525ad86b084b1cb33fc55",
+            "docTypNm": "Upload Your UG Marks Sheets Transcript"
+          },
+          {
+            "docId": "682633874104d0b10872e69b",
+            "docTypNm": "passport"
+          },
+          {
+            "docId": "669e92c6e7e60ee447e8f4f3",
+            "docTypNm": "Upload Publication File If Required"
+          },
+          {
+            "docId": "669e928de7e60ee447e8f41b",
+            "docTypNm": "Upload Work Experience Certificate"
+          },
+          {
+            "docId": "669e8e765127235a008afbbe",
+            "docTypNm": "Upload Your 2nd PG Marks Sheets Transcript"
+          },
+          {
+            "docId": "666bb1dde26f72522e9bedb6",
+            "docTypNm": "Upload Your NEET UG 2024 Score Card"
+          },
+          {
+            "docId": "6665265586b084b1cb33fc81",
+            "docTypNm": "Upload Your MAT IIIrd Attempt Score Card"
+          },
+          {
+            "docId": "6826411f08a488d308a7d8ba",
+            "docTypNm": "TOFEL Upload Score Card"
+          },
+          {
+            "docId": "669e9187faa36fb84b0036c5",
+            "docTypNm": "Upload Certificate Result Card 2"
+          },
+          {
+            "docId": "6665269b7b5aec8fcbed9fb9",
+            "docTypNm": "Upload Employee ID Card"
+          },
+          {
+            "docId": "66652594e88943d8125242c5",
+            "docTypNm": "Upload Your 10th Mark Sheet"
+          },
+          {
+            "docId": "6665250186b084b1cb33fc48",
+            "docTypNm": "If yes please upload document issued by competent government authority"
+          },
+          {
+            "docId": "6669d0f629593511db393f2a",
+            "docTypNm": "Upload Character Certificate"
+          },
+          {
+            "docId": "666526a345a24bb61223cbcc",
+            "docTypNm": "Upload document issued by respective HR department certifying child details"
+          },
+          {
+            "docId": "6858dfb499c95a8c859554b7",
+            "docTypNm": "Fee Payment Screenshot"
+          },
+          {
+            "docId": "681e4fcef86ba9a004038bfd",
+            "docTypNm": "Upload Your UG Syllabus"
+          },
+          {
+            "docId": "669e91dcfaa36fb84b0037eb",
+            "docTypNm": "Upload letter of fellowship 2"
+          },
+          {
+            "docId": "669e91b35127235a008b0439",
+            "docTypNm": "Upload letter of fellowship 1"
+          },
+          {
+            "docId": "6697750534050ee7c803c734",
+            "docTypNm": "2 Upload Score Card"
+          },
+          {
+            "docId": "6669d116fb5103f825d55873",
+            "docTypNm": "Upload Your 12th Migration Transfer Certificate School Leaving Certificate"
+          },
+          {
+            "docId": "666526cd45a24bb61223cbd3",
+            "docTypNm": "Upload State Government Scholarship Free ships document if any"
+          },
+          {
+            "docId": "6665267b86b084b1cb33fc8c",
+            "docTypNm": "Upload Your GRE Score Card 2"
+          },
+          {
+            "docId": "66c72ad07196c4ca55238f5f",
+            "docTypNm": "Antiragging Affidavit"
+          },
+          {
+            "docId": "669e8e9043b35e8e040c17aa",
+            "docTypNm": "Upload Your 2nd PG Character Certificate PG"
+          },
+          {
+            "docId": "666aae7d498396bd2c1fe95a",
+            "docTypNm": "Upload LSAT India 2024 Scorecard"
+          },
+          {
+            "docId": "6665268a45a24bb61223cbc2",
+            "docTypNm": "Upload Your XAT Score Card"
+          },
+          {
+            "docId": "66c729ce6e33b4ed55eab65b",
+            "docTypNm": "Student Parent Undertaking Form"
+          },
+          {
+            "docId": "669e91e4faa36fb84b003805",
+            "docTypNm": "Upload letter of fellowship 3"
+          },
+          {
+            "docId": "6697672f48cba3541110b34c",
+            "docTypNm": "Upload Your Syllabus Curricula of program for course credit mapping"
+          },
+          {
+            "docId": "66692ca329593511db38073c",
+            "docTypNm": "Upload Your Character Certificate PG"
+          },
+          {
+            "docId": "666529e87b5aec8fcbeda09a",
+            "docTypNm": "Upload Your FORMAL Recent Passport Size Photograph"
+          },
+          {
+            "docId": "666525fb7b5aec8fcbed9f8f",
+            "docTypNm": "Upload Your Character Certificate UG"
+          },
+          {
+            "docId": "666524eb7b5aec8fcbed9f72",
+            "docTypNm": "If yes Please upload a relevant document ie Service Certificate to be issued by the respective Commanding Officer of the unit Head of the Department of respective headquarters in case of serving personnel Copy of PPO in respect of retired personnel Certificate from Zila Sainik Board Dependant ID Card The Ex Servicemen Contributory Health Scheme ECHS Death Certificate of relevant Defence Forces personnel if applicable"
+          },
+          {
+            "docId": "682afb255aefaa2a3e2051c9",
+            "docTypNm": "PHD.ENTANCE.FILE.UPLOAD"
+          },
+          {
+            "docId": "66c72aed6ae450f7021238d6",
+            "docTypNm": "Student Personal Information Form"
+          },
+          {
+            "docId": "669e8ea3faa36fb84b002d09",
+            "docTypNm": "Upload Your 2nd PG Migration Transfer Certificate PG"
+          },
+          {
+            "docId": "666526157b5aec8fcbed9f98",
+            "docTypNm": "Upload Your GMAT Ist Attempt Score Card"
+          },
+          {
+            "docId": "6665237b45a24bb61223cb3e",
+            "docTypNm": "Upload Caste Certificate Schedule Caste Schedule Tribe Other Backward Classes"
+          },
+          {
+            "docId": "684285cc9a5e45895ced8b6c",
+            "docTypNm": "Upload Your Portfolio"
+          },
+          {
+            "docId": "66976961b17e540bc9c8870c",
+            "docTypNm": "Upload Your Semester Year wise Grade Mark Sheets"
+          },
+          {
+            "docId": "666a9dcf64db22eedfcf2988",
+            "docTypNm": "Upload Your SAT Score Card"
+          },
+          {
+            "docId": "666a9dbde95b9610e0b30ac5",
+            "docTypNm": "Upload Your JEE Advanced Score Card"
+          },
+          {
+            "docId": "6665297086b084b1cb33fd75",
+            "docTypNm": "Upload document if applied for any State National International Level Examinations"
+          },
+          {
+            "docId": "6665264c86b084b1cb33fc7d",
+            "docTypNm": "Upload Your MAT IInd Attempt Score Card"
+          },
+          {
+            "docId": "666525ed86b084b1cb33fc62",
+            "docTypNm": "Upload Your Provisional  Final Degree Certificate"
+          },
+          {
+            "docId": "666523b1e88943d8125242b2",
+            "docTypNm": "Upload EWS Economically Weaker Section Certificate"
+          },
+          {
+            "docId": "6665239d45a24bb61223cb48",
+            "docTypNm": "Upload Copy of Passport of Sponsor if admitted under NRI Category"
+          }
+        ],
+        "intakeNme": "",
+        "lang_code": "663474b11dd0e9412a1f793f",
+        "studStsNm": "Active",
+        "stustatus": "Progressed",
+        "PhotoImgID": "668cca14a02942efe9a87fa6",
+        "ComntyCtgry": "66667aabda138f57d09a862a",
+        "payGateways": [],
+        "BatchDetails": "",
+        "ReceiptImgID": "666d4c4231e3c27c3977cb3b",
+        "Qualification": [
+          {
+            "_id": "668c1957b26adcc7e79e77e4",
+            "Marksheet": [
+              {
+                "_id": "668c1957b26adcc7e79e77e5"
+              }
+            ]
+          }
+        ],
+        "GeneralConfigs": [],
+        "feedbackConfig": [],
+        "shwNotifyRecord": "Y",
+        "shwMinCrdtAlrtMsg": false
+      },
+      "emailNotification": false,
+      "whatsappNotification": false,
+      "createdAt": "2025-11-10T04:29:52.563Z"
+    }
+  ],
+  "notifications": [
+    {
+      "id": "cmhssmvns0000l804og63y107",
+      "userId": "cmhqpaxl20000lb04bfujoifj",
+      "timestamp": "2025-11-10T07:00:59.463Z",
+      "send": false
+    },
+    {
+      "id": "cmhssmvns0001l804ha3nt6f5",
+      "userId": "cmhsmwq7u0000jr045cud7gc4",
+      "timestamp": "2025-11-10T07:00:59.463Z",
+      "send": false
+    },
+    {
+      "id": "cmhu8xusq0000kz04zdnb78yv",
+      "userId": "cmhqpaxl20000lb04bfujoifj",
+      "timestamp": "2025-11-11T07:25:11.593Z",
+      "send": false
+    },
+    {
+      "id": "cmhu8xusq0001kz043ne12q2e",
+      "userId": "cmhsmwq7u0000jr045cud7gc4",
+      "timestamp": "2025-11-11T07:25:11.593Z",
+      "send": false
+    },
+    {
+      "id": "cmhudpn7i0000l4040e1th1pb",
+      "userId": "cmhqpaxl20000lb04bfujoifj",
+      "timestamp": "2025-11-11T09:38:46.589Z",
+      "send": false
+    },
+    {
+      "id": "cmhudpn7i0001l404jfgd8pwu",
+      "userId": "cmhsmwq7u0000jr045cud7gc4",
+      "timestamp": "2025-11-11T09:38:46.589Z",
+      "send": false
+    },
+    {
+      "id": "cmhuft9g30000l30476whwqv0",
+      "userId": "cmhqpaxl20000lb04bfujoifj",
+      "timestamp": "2025-11-11T10:37:34.610Z",
+      "send": false
+    },
+    {
+      "id": "cmhuft9g30001l3042fqah6o2",
+      "userId": "cmhsmwq7u0000jr045cud7gc4",
+      "timestamp": "2025-11-11T10:37:34.610Z",
+      "send": false
+    },
+    {
+      "id": "cmhuihe8l0000ju04n4p02zxc",
+      "userId": "cmhqpaxl20000lb04bfujoifj",
+      "timestamp": "2025-11-11T11:52:19.796Z",
+      "send": false
+    },
+    {
+      "id": "cmhuihe8l0001ju04jfe30o5h",
+      "userId": "cmhsmwq7u0000jr045cud7gc4",
+      "timestamp": "2025-11-11T11:52:19.796Z",
+      "send": false
+    },
+    {
+      "id": "cmhvt907t0000lb04so3nncn0",
+      "userId": "cmhqpaxl20000lb04bfujoifj",
+      "timestamp": "2025-11-12T09:41:30.328Z",
+      "send": false
+    },
+    {
+      "id": "cmhvt907t0001lb04pbfk0h8q",
+      "userId": "cmhsmwq7u0000jr045cud7gc4",
+      "timestamp": "2025-11-12T09:41:30.328Z",
+      "send": false
+    },
+    {
+      "id": "cmhwvsfcm0000jo04xyyu41vs",
+      "userId": "cmhqpaxl20000lb04bfujoifj",
+      "timestamp": "2025-11-13T03:40:21.813Z",
+      "send": false
+    },
+    {
+      "id": "cmhwvsfcm0001jo04lzmjl1a6",
+      "userId": "cmhsmwq7u0000jr045cud7gc4",
+      "timestamp": "2025-11-13T03:40:21.813Z",
+      "send": false
+    },
+    {
+      "id": "cmhwyixiu0000ju04g65nuudj",
+      "userId": "cmhqpaxl20000lb04bfujoifj",
+      "timestamp": "2025-11-13T04:56:57.653Z",
+      "send": false
+    },
+    {
+      "id": "cmhwyixiu0001ju04mpcsyxys",
+      "userId": "cmhsmwq7u0000jr045cud7gc4",
+      "timestamp": "2025-11-13T04:56:57.653Z",
+      "send": false
+    },
+    {
+      "id": "cmhyrt1h50000ld047bh20mal",
+      "userId": "cmhqpaxl20000lb04bfujoifj",
+      "timestamp": "2025-11-14T11:24:24.377Z",
+      "send": false
+    },
+    {
+      "id": "cmhyrt1h60001ld04inxt8wzo",
+      "userId": "cmhsmwq7u0000jr045cud7gc4",
+      "timestamp": "2025-11-14T11:24:24.377Z",
+      "send": false
+    },
+    {
+      "id": "cmi2sfmwe0000if04flev6zgu",
+      "userId": "cmhqpaxl20000lb04bfujoifj",
+      "timestamp": "2025-11-17T06:53:03.277Z",
+      "send": false
+    },
+    {
+      "id": "cmi2sfmwe0001if04y3f6t9eu",
+      "userId": "cmhsmwq7u0000jr045cud7gc4",
+      "timestamp": "2025-11-17T06:53:03.277Z",
+      "send": false
+    },
+    {
+      "id": "cmi2ydr6x0000js04ysmqoxzd",
+      "userId": "cmhqpaxl20000lb04bfujoifj",
+      "timestamp": "2025-11-17T09:39:33.224Z",
+      "send": false
+    },
+    {
+      "id": "cmi2ydr6x0001js043rphwbtn",
+      "userId": "cmhsmwq7u0000jr045cud7gc4",
+      "timestamp": "2025-11-17T09:39:33.224Z",
+      "send": false
+    },
+    {
+      "id": "cmi5t0vki0000jx04ot7k11hl",
+      "userId": "cmhqpaxl20000lb04bfujoifj",
+      "timestamp": "2025-11-19T09:32:52.816Z",
+      "send": false
+    },
+    {
+      "id": "cmi5t0vki0001jx0449o3t6pa",
+      "userId": "cmhsmwq7u0000jr045cud7gc4",
+      "timestamp": "2025-11-19T09:32:52.816Z",
+      "send": false
+    },
+    {
+      "id": "cmkl3zkk20000ky045nhuuz29",
+      "userId": "cmhsmwq7u0000jr045cud7gc4",
+      "timestamp": "2026-01-19T11:55:44.977Z",
+      "send": false
+    },
+    {
+      "id": "cmkl40f6a0001ky04z5cbtmhd",
+      "userId": "cmhqpaxl20000lb04bfujoifj",
+      "timestamp": "2026-01-19T11:56:24.657Z",
+      "send": false
+    },
+    {
+      "id": "cmkmf27yf0000i804nnu5fmyh",
+      "userId": "cmhqpaxl20000lb04bfujoifj",
+      "timestamp": "2026-01-20T09:53:30.566Z",
+      "send": false
+    },
+    {
+      "id": "cmhssmvns0002l804696y3082",
+      "userId": "cmhsn8jlj0000jp04hwdfl1os",
+      "timestamp": "2025-11-10T07:00:59.463Z",
+      "send": true
+    },
+    {
+      "id": "cmhu8xusq0002kz04iqfe40sl",
+      "userId": "cmhsn8jlj0000jp04hwdfl1os",
+      "timestamp": "2025-11-11T07:25:11.593Z",
+      "send": true
+    },
+    {
+      "id": "cmhudpn7i0002l404w4gu9sme",
+      "userId": "cmhsn8jlj0000jp04hwdfl1os",
+      "timestamp": "2025-11-11T09:38:46.589Z",
+      "send": true
+    },
+    {
+      "id": "cmhuft9g30002l304cq979om6",
+      "userId": "cmhsn8jlj0000jp04hwdfl1os",
+      "timestamp": "2025-11-11T10:37:34.610Z",
+      "send": true
+    },
+    {
+      "id": "cmhuihe8l0002ju048y62git8",
+      "userId": "cmhsn8jlj0000jp04hwdfl1os",
+      "timestamp": "2025-11-11T11:52:19.796Z",
+      "send": true
+    },
+    {
+      "id": "cmhvt907t0002lb04ssm9yt9h",
+      "userId": "cmhsn8jlj0000jp04hwdfl1os",
+      "timestamp": "2025-11-12T09:41:30.328Z",
+      "send": true
+    },
+    {
+      "id": "cmhwvsfcm0002jo04kg8llcf9",
+      "userId": "cmhsn8jlj0000jp04hwdfl1os",
+      "timestamp": "2025-11-13T03:40:21.813Z",
+      "send": true
+    },
+    {
+      "id": "cmhwyixiu0002ju04tkf0mw1h",
+      "userId": "cmhsn8jlj0000jp04hwdfl1os",
+      "timestamp": "2025-11-13T04:56:57.653Z",
+      "send": true
+    },
+    {
+      "id": "cmhyrt1h60002ld041jdgh3v1",
+      "userId": "cmhsn8jlj0000jp04hwdfl1os",
+      "timestamp": "2025-11-14T11:24:24.377Z",
+      "send": true
+    },
+    {
+      "id": "cmi2sfmwe0002if04rotaonab",
+      "userId": "cmhsn8jlj0000jp04hwdfl1os",
+      "timestamp": "2025-11-17T06:53:03.277Z",
+      "send": true
+    },
+    {
+      "id": "cmi2ydr6x0002js04c0yr2lu0",
+      "userId": "cmhsn8jlj0000jp04hwdfl1os",
+      "timestamp": "2025-11-17T09:39:33.224Z",
+      "send": true
+    },
+    {
+      "id": "cmi5t0vki0002jx041jz7s687",
+      "userId": "cmhsn8jlj0000jp04hwdfl1os",
+      "timestamp": "2025-11-19T09:32:52.816Z",
+      "send": true
+    }
+  ],
+  "attendanceLogs": []
+}

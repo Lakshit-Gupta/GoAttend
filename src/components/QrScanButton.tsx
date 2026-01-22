@@ -85,13 +85,16 @@ export default function QrScanButton() {
   }, []);
 
   // Save camera preference when changed
-  const handleCameraChange = (deviceId: string) => {
+  const handleCameraChange = async (deviceId: string) => {
     setSelectedCameraId(deviceId);
     localStorage.setItem("preferredCameraId", deviceId);
     // Restart camera with new selection
     if (showQrDialog) {
+      // Stop current camera completely first
       stopCamera();
-      setTimeout(() => startCameraAndScan(), 100);
+      // Wait for camera to fully release before starting new one
+      await new Promise(resolve => setTimeout(resolve, 300));
+      startCameraAndScan();
     }
   };
 
@@ -286,10 +289,21 @@ export default function QrScanButton() {
       const obj = (e ?? {}) as Record<string, unknown>;
       const name = typeof obj.name === "string" ? obj.name : undefined;
       const message = typeof obj.message === "string" ? obj.message : undefined;
-      const msg =
-        name === "NotAllowedError"
-          ? "Camera permission was denied."
-          : message || "Failed to start camera.";
+      
+      let msg: string;
+      if (name === "NotAllowedError") {
+        msg = "Camera permission was denied.";
+      } else if (name === "NotReadableError" || message?.includes("Could not start video source")) {
+        msg = "Camera is in use by another app or couldn't start. Try closing other apps using the camera.";
+      } else if (name === "OverconstrainedError") {
+        msg = "Selected camera is not available. Try selecting a different camera.";
+        // Reset to first available camera
+        if (cameras.length > 0) {
+          setSelectedCameraId(cameras[0].deviceId);
+        }
+      } else {
+        msg = message || "Failed to start camera.";
+      }
       setError(msg);
       stopCamera();
     }

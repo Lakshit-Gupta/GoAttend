@@ -3,6 +3,7 @@ import { prisma } from "@/lib/prisma";
 import UserForm from "@/components/UserForm";
 import UserDetail from "@/components/UserDetail";
 import QrScanButton from "@/components/QrScanButton";
+import AdminWarmupButton from "@/components/AdminWarmupButton";
 
 export default async function Home() {
   const { userId: clerkId } = await auth();
@@ -12,8 +13,17 @@ export default async function Home() {
     user = await prisma.user.findUnique({ where: { clerkId } });
   }
 
+  const isAdmin = user?.isAdmin ?? false;
+
   return (
     <main className="flex min-h-screen flex-col items-center justify-center">
+      {/* Admin Controls - Only visible to admins */}
+      {isAdmin && (
+        <div className="fixed top-4 right-4 z-50">
+          <AdminWarmupButton />
+        </div>
+      )}
+
       <UserForm userData={user} />
       {user && <UserDetail userData={user} />}
       <div className="fixed bottom-4 right-4 z-50">

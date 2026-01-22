@@ -1,17 +1,35 @@
 import axios from "axios";
 import { User } from "@/generated/prisma";
-import { qrCache } from "@/lib/qrCache";
 
 // Return type: true = success, "already_marked" = already recorded, false = failed
 export async function markAttendanceForUser(
   user: User,
   qrValue: string
 ): Promise<boolean | "already_marked"> {
-  if (!user.inUse || !user.stuID || !user.cookie) return false;
+  if (!user.inUse) {
+    console.log(`Skipping ${user.stuID}: inUse is false`);
+    return false;
+  }
+  if (!user.stuID) {
+    console.log(`Skipping user: missing stuID`);
+    return false;
+  }
+  if (!user.cookie) {
+    console.log(`Skipping ${user.stuID}: missing cookie`);
+    return false;
+  }
+
+  const apiUrl = process.env.NEXT_PUBLIC_RECORD_ATTENDANCE_URL;
+  if (!apiUrl) {
+    console.error("NEXT_PUBLIC_RECORD_ATTENDANCE_URL is not set!");
+    return false;
+  }
+
+  console.log(`Marking attendance for ${user.stuID} with QR: ${qrValue.substring(0, 20)}...`);
 
   try {
     const response = await axios.post(
-      process.env.NEXT_PUBLIC_RECORD_ATTENDANCE_URL!,
+      apiUrl,
       {
         attendanceId: qrValue,
         StuID: user.stuID,
@@ -21,8 +39,12 @@ export async function markAttendanceForUser(
         headers: {
           Cookie: user.cookie,
         },
+        timeout: 30000, // 30 second timeout
       }
     );
+    
+    console.log(`API Response for ${user.stuID}:`, response.status, JSON.stringify(response.data).substring(0, 200));
+    
     const responseDataStr = response?.data ? JSON.stringify(response.data) : "";
 
     // Check for already recorded first
@@ -47,15 +69,19 @@ export async function markAttendanceForUser(
       return false;
     } else if (responseDataStr.includes("SUCCESS")) {
       console.log(
-        `Attendance marked for ${user.stuID} at ${new Date().toISOString()}`
+        `✅ Attendance marked for ${user.stuID} at ${new Date().toISOString()}`
       );
       return true;
     }
 
+    console.log(`Unknown response for ${user.stuID}:`, responseDataStr.substring(0, 200));
     return false;
   } catch (error) {
-    console.error(`Error marking attendance for ${user.stuID}:`, error);
-    qrCache.remove(qrValue);
+    if (axios.isAxiosError(error)) {
+      console.error(`API Error for ${user.stuID}:`, error.response?.status, error.response?.data || error.message);
+    } else {
+      console.error(`Error marking attendance for ${user.stuID}:`, error);
+    }
     return false;
   }
 }
