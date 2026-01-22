@@ -1,53 +1,53 @@
-import { prisma } from "@/lib/prisma";
 import { auth } from "@clerk/nextjs/server";
 import { NextResponse } from "next/server";
+
+const BACKEND_API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3000";
 
 export async function GET(
   request: Request,
   { params }: { params: Promise<{ batchId: string }> }
 ) {
-  const { userId: clerkId } = await auth();
-
-  if (!clerkId) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  }
-
-  const { batchId } = await params;
-
-  if (!batchId) {
-    return NextResponse.json(
-      { error: "Missing batch ID" },
-      { status: 400 }
-    );
-  }
-
   try {
-    const logs = await prisma.attendanceLog.findMany({
-      where: { batchId },
-      orderBy: { createdAt: "asc" },
-    });
+    const { userId: clerkId, getToken } = await auth();
 
-    if (logs.length === 0) {
+    if (!clerkId) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+
+    const token = await getToken();
+    if (!token) {
+      return NextResponse.json({ error: "Authentication failed" }, { status: 401 });
+    }
+
+    const { batchId } = await params;
+
+    if (!batchId) {
       return NextResponse.json(
-        { error: "Batch not found" },
-        { status: 404 }
+        { error: "Missing batch ID" },
+        { status: 400 }
       );
     }
 
-    // Calculate summary
-    const summary = {
-      total: logs.length,
-      pending: logs.filter((l) => l.status === "pending").length,
-      success: logs.filter((l) => l.status === "success").length,
-      failed: logs.filter((l) => l.status === "failed").length,
-      alreadyMarked: logs.filter((l) => l.status === "already_marked").length,
-    };
+    console.log(`Proxying attendance-status request to: ${BACKEND_API_URL}/api/attendance-status/${batchId}`);
 
-    // Determine if processing is complete
-    const isComplete = summary.pending === 0;
+    const response = await fetch(`${BACKEND_API_URL}/api/attendance-status/${batchId}`, {
+      method: "GET",
+      headers: {
+        "Authorization": `Bearer ${token}`,
+      },
+    });
 
-    return NextResponse.json({
-      batchId,
+    const data = await response.json();
+
+    return NextResponse.json(data, { status: response.status });
+  } catch (error) {
+    console.error("Error proxying to backend:", error);
+    return NextResponse.json(
+      { error: "Failed to communicate with backend", details: error instanceof Error ? error.message : "Unknown error" },
+      { status: 500 }
+    );
+  }
+}
       isComplete,
       summary,
       logs: logs.map((log) => ({

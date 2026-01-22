@@ -1,34 +1,23 @@
-import { prisma } from "@/lib/prisma";
 import { auth } from "@clerk/nextjs/server";
 import { NextResponse } from "next/server";
 
+const BACKEND_API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3000";
+
 export async function GET() {
-  const startTime = Date.now();
-  
   try {
-    // Simple query to wake up the database
-    const result = await prisma.$queryRaw`SELECT 1 as ping`;
-    const duration = Date.now() - startTime;
-    
-    console.log(`🔥 Database warmed up in ${duration}ms`);
-    
-    return NextResponse.json({
-      success: true,
-      message: "Database is warm!",
-      duration,
-      timestamp: new Date().toISOString(),
+    console.log(`Proxying warmup GET request to: ${BACKEND_API_URL}/api/warmup`);
+
+    const response = await fetch(`${BACKEND_API_URL}/api/warmup`, {
+      method: "GET",
     });
+
+    const data = await response.json();
+
+    return NextResponse.json(data, { status: response.status });
   } catch (error) {
-    const duration = Date.now() - startTime;
-    console.error("❌ Database warmup failed:", error);
-    
+    console.error("Error proxying to backend:", error);
     return NextResponse.json(
-      {
-        success: false,
-        message: "Failed to connect to database",
-        duration,
-        error: error instanceof Error ? error.message : "Unknown error",
-      },
+      { error: "Failed to communicate with backend", details: error instanceof Error ? error.message : "Unknown error" },
       { status: 500 }
     );
   }
@@ -36,61 +25,34 @@ export async function GET() {
 
 // POST endpoint for authenticated admin warmup with more details
 export async function POST() {
-  const { userId: clerkId } = await auth();
-
-  if (!clerkId) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  }
-
-  const startTime = Date.now();
-
   try {
-    // Check if user is admin
-    const user = await prisma.user.findUnique({
-      where: { clerkId },
-      select: { isAdmin: true, email: true },
-    });
+    const { userId: clerkId, getToken } = await auth();
 
-    if (!user?.isAdmin) {
-      return NextResponse.json({ error: "Admin access required" }, { status: 403 });
+    if (!clerkId) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
-    // Get stats about active users
-    const activeUsersCount = await prisma.user.count({
-      where: {
-        inUse: true,
-        allowed: true,
-        cookie: { not: null },
+    const token = await getToken();
+    if (!token) {
+      return NextResponse.json({ error: "Authentication failed" }, { status: 401 });
+    }
+
+    console.log(`Proxying warmup POST request to: ${BACKEND_API_URL}/api/warmup`);
+
+    const response = await fetch(`${BACKEND_API_URL}/api/warmup`, {
+      method: "POST",
+      headers: {
+        "Authorization": `Bearer ${token}`,
       },
     });
 
-    const totalUsers = await prisma.user.count();
-    
-    const duration = Date.now() - startTime;
+    const data = await response.json();
 
-    console.log(`🔥 Admin warmup by ${user.email} - ${duration}ms`);
-
-    return NextResponse.json({
-      success: true,
-      message: "Database is warm and ready!",
-      duration,
-      stats: {
-        totalUsers,
-        activeUsers: activeUsersCount,
-      },
-      timestamp: new Date().toISOString(),
-    });
+    return NextResponse.json(data, { status: response.status });
   } catch (error) {
-    const duration = Date.now() - startTime;
-    console.error("❌ Admin warmup failed:", error);
-
+    console.error("Error proxying to backend:", error);
     return NextResponse.json(
-      {
-        success: false,
-        message: "Failed to warm up database",
-        duration,
-        error: error instanceof Error ? error.message : "Unknown error",
-      },
+      { error: "Failed to communicate with backend", details: error instanceof Error ? error.message : "Unknown error" },
       { status: 500 }
     );
   }

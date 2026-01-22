@@ -1,34 +1,41 @@
 import { NextResponse } from "next/server";
 import { auth } from "@clerk/nextjs/server";
-import { prisma } from "@/lib/prisma";
+
+const BACKEND_API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3000";
 
 export async function POST(request: Request) {
-  const { userId: clerkId } = await auth();
-
-  if (!clerkId) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  }
-
   try {
-    const { inUse } = await request.json();
+    const { userId: clerkId, getToken } = await auth();
 
-    if (typeof inUse !== "boolean") {
-      return NextResponse.json(
-        { error: "Invalid inUse value" },
-        { status: 400 }
-      );
+    if (!clerkId) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
-    const updatedUser = await prisma.user.update({
-      where: { clerkId },
-      data: { inUse },
+    const token = await getToken();
+    if (!token) {
+      return NextResponse.json({ error: "Authentication failed" }, { status: 401 });
+    }
+
+    const body = await request.json();
+
+    console.log(`Proxying toggle-attendance-automation request to: ${BACKEND_API_URL}/api/toggle-attendance-automation`);
+
+    const response = await fetch(`${BACKEND_API_URL}/api/toggle-attendance-automation`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": `Bearer ${token}`,
+      },
+      body: JSON.stringify(body),
     });
 
-    return NextResponse.json({ success: true, user: updatedUser });
+    const data = await response.json();
+
+    return NextResponse.json(data, { status: response.status });
   } catch (error) {
-    console.error("Error updating user automation status:", error);
+    console.error("Error proxying to backend:", error);
     return NextResponse.json(
-      { error: "Something went wrong" },
+      { error: "Failed to communicate with backend", details: error instanceof Error ? error.message : "Unknown error" },
       { status: 500 }
     );
   }

@@ -1,0 +1,11 @@
+{
+  "note": "Add these dependencies to your package.json",
+  "devDependencies": {
+    "better-sqlite3": "^9.2.2",
+    "@types/better-sqlite3": "^7.6.8",
+    "@aws-sdk/client-s3": "^3.490.0"
+  },
+  "scripts": {
+    "export-sqlite": "tsx scripts/export-to-sqlite.ts"
+  }
+}

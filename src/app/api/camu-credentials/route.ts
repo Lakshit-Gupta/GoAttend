@@ -1,74 +1,41 @@
 import { NextResponse } from "next/server";
-import axios from "axios";
-import { prisma } from "@/lib/prisma";
 import { auth } from "@clerk/nextjs/server";
+
+const BACKEND_API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3000";
 
 export async function POST(request: Request) {
   try {
-    const { userId: clerkId } = await auth();
+    const { userId: clerkId, getToken } = await auth();
 
     if (!clerkId) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
-    const { email, password, whatsappNumber } = await request.json();
 
-    if (!email || !password) {
-      return NextResponse.json(
-        { error: "Email and password are required" },
-        { status: 400 }
-      );
+    const token = await getToken();
+    if (!token) {
+      return NextResponse.json({ error: "Authentication failed" }, { status: 401 });
     }
 
-    let waNumber: string | undefined;
-    if (whatsappNumber && whatsappNumber.trim().length === 10) {
-      waNumber = whatsappNumber.trim();
-    }
+    const body = await request.json();
 
-    const response = await axios.post(process.env.NEXT_PUBLIC_CAMU_LOGIN_URL!, {
-      dtype: "M",
-      Email: email,
-      pwd: password,
+    console.log(`Proxying camu-credentials request to: ${BACKEND_API_URL}/api/camu-credentials`);
+
+    const response = await fetch(`${BACKEND_API_URL}/api/camu-credentials`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": `Bearer ${token}`,
+      },
+      body: JSON.stringify(body),
     });
 
-    console.log(response.data.output.data.logindetails);
-    console.log("Cookie from response:", response.headers["set-cookie"]);
+    const data = await response.json();
 
-    if (response.data && response.data.output.data.logindetails) {
-      await prisma.user.upsert({
-        where: { clerkId },
-        update: {
-          email,
-          password,
-          whatsappNumber: waNumber,
-          userData: response.data.output.data.logindetails,
-          stuID: response.data.output.data.logindetails.Student[0].StuID,
-          cookie: response.headers["set-cookie"]?.join("; "),
-        },
-        create: {
-          clerkId,
-          email,
-          password,
-          whatsappNumber,
-          userData: response.data.output.data.logindetails,
-          stuID: response.data.output.data.logindetails.Student[0].StuID,
-          cookie: response.headers["set-cookie"]?.join("; "),
-        },
-      });
-      return NextResponse.json({
-        message: "Correct credentials",
-        userData: response.data.output.data.logindetails,
-        data: response.data,
-      });
-    } else {
-      return NextResponse.json(
-        { error: "Invalid credentials" },
-        { status: 401 }
-      );
-    }
+    return NextResponse.json(data, { status: response.status });
   } catch (error) {
-    console.error(error);
+    console.error("Error proxying to backend:", error);
     return NextResponse.json(
-      { error: "Internal server error" },
+      { error: "Failed to communicate with backend", details: error instanceof Error ? error.message : "Unknown error" },
       { status: 500 }
     );
   }

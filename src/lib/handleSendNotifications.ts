@@ -68,22 +68,34 @@ export const handleSendNotifications = async () => {
         if (user.userObject && Object.keys(user.userObject).length > 0) {
           console.log("userObject has data");
 
+          const today = new Date();
+          const dateStr = today.toISOString().split("T")[0];
+          const timeStr = today.toLocaleString('en-GB', {
+            day: '2-digit',
+            month: '2-digit',
+            year: 'numeric',
+            hour: '2-digit',
+            minute: '2-digit',
+            hour12: true
+          }).replace(/\//g, '-');
+
+          const timetableBody = {
+            PrID: (user.userObject as any).PrID,
+            CrID: (user.userObject as any).CrID,
+            AcYr: (user.userObject as any).AcYr,
+            DeptID: (user.userObject as any).DeptID,
+            SemID: (user.userObject as any).SemID,
+            start: dateStr,
+            end: dateStr,
+            usrTime: timeStr,
+            schdlTyp: "slctdSchdl",
+            isShowCancelledPeriod: true,
+            isFromTt: true
+          };
+
           const response = await axios.post(
             process.env.NEXT_PUBLIC_CAMU_GET_STUDENT_TIMETABLE_URL!,
-            {
-              ...(user.userObject as object),
-              start: new Date().toISOString().split("T")[0],
-              end: new Date().toISOString().split("T")[0],
-              usrTime: `${
-                new Date().toISOString().split("T")[0]
-              }, ${new Date().toLocaleTimeString("en-US", {
-                hour: "2-digit",
-                minute: "2-digit",
-              })}`,
-              schdlTyp: "slctdSchdl",
-              isShowCancelledPeriod: true,
-              isFromTt: true,
-            },
+            timetableBody,
             { headers: { Cookie: user.cookie } }
           );
 

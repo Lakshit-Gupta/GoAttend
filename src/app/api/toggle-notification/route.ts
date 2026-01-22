@@ -1,37 +1,41 @@
 import { NextResponse } from "next/server";
 import { auth } from "@clerk/nextjs/server";
-import { prisma } from "@/lib/prisma";
 
-export async function POST(req: Request) {
-  const { userId } = await auth();
+const BACKEND_API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3000";
 
-  if (!userId) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  }
-
-  const { getNotification }: { getNotification: boolean } = await req.json();
-  if (typeof getNotification !== "boolean") {
-    return NextResponse.json(
-      { error: "Invalid request body" },
-      { status: 400 }
-    );
-  }
-
+export async function POST(request: Request) {
   try {
-    await prisma.user.update({
-      where: {
-        clerkId: userId,
+    const { userId: clerkId, getToken } = await auth();
+
+    if (!clerkId) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+
+    const token = await getToken();
+    if (!token) {
+      return NextResponse.json({ error: "Authentication failed" }, { status: 401 });
+    }
+
+    const body = await request.json();
+
+    console.log(`Proxying toggle-notification request to: ${BACKEND_API_URL}/api/toggle-notification`);
+
+    const response = await fetch(`${BACKEND_API_URL}/api/toggle-notification`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": `Bearer ${token}`,
       },
-      data: {
-        getNotification,
-      },
+      body: JSON.stringify(body),
     });
 
-    return NextResponse.json({ message: "Success" });
+    const data = await response.json();
+
+    return NextResponse.json(data, { status: response.status });
   } catch (error) {
-    console.error("Error updating user notification preference:", error);
+    console.error("Error proxying to backend:", error);
     return NextResponse.json(
-      { error: "Failed to update notification preference" },
+      { error: "Failed to communicate with backend", details: error instanceof Error ? error.message : "Unknown error" },
       { status: 500 }
     );
   }
