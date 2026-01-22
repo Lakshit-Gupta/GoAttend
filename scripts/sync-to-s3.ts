@@ -51,8 +51,7 @@ async function syncToSqliteAndUpload() {
       "stuID" TEXT,
       status TEXT NOT NULL,
       error TEXT,
-      "timeTaken" INTEGER DEFAULT 0,
-      "processedAt" TEXT
+      "createdAt" TEXT
     );
   `);
 
@@ -107,8 +106,8 @@ async function syncToSqliteAndUpload() {
 
   const insertLog = sqlite.prepare(`
     INSERT OR REPLACE INTO "AttendanceLog" 
-    (id, "batchId", "userId", "userName", "stuID", status, error, "timeTaken", "processedAt")
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+    (id, "batchId", "userId", "userName", "stuID", status, error, "createdAt")
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?)
   `);
 
   for (const log of logs) {
@@ -120,7 +119,6 @@ async function syncToSqliteAndUpload() {
       log.stuID || "",
       log.status || "",
       log.error || "",
-      0, // timeTaken not in schema
       log.createdAt?.toISOString() || ""
     );
   }
