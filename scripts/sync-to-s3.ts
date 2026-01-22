@@ -80,9 +80,9 @@ async function syncToSqliteAndUpload() {
       user.stuID || "",
       user.cookie || "",
       user.getNotification ? 1 : 0,
-      user.getNotificationByEmail ? 1 : 0,
-      user.getNotificationByWA ? 1 : 0,
-      user.waNumber || ""
+      user.emailNotification ? 1 : 0,
+      user.whatsappNotification ? 1 : 0,
+      user.whatsappNumber || ""
     );
     if (user.inUse) {
       console.log(`  ✅ ${user.email} (stuID: ${user.stuID})`);
@@ -122,9 +122,9 @@ async function syncToSqliteAndUpload() {
       log.userName || "",
       log.stuID || "",
       log.status || "",
-      log.reason || "",
-      log.timeTaken || 0,
-      log.processedAt?.toISOString() || ""
+      log.error || "",
+      0, // timeTaken not in schema
+      log.createdAt?.toISOString() || ""
     );
   }
 
