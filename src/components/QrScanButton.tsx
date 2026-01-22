@@ -307,7 +307,7 @@ export default function QrScanButton() {
       setError(msg);
       stopCamera();
     }
-  }, [stopCamera, selectedCameraId]);
+  }, [stopCamera, selectedCameraId, cameras]);
 
   // Enumerate cameras on mount
   useEffect(() => {
