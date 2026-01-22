@@ -4,8 +4,5 @@
     "src/app/api/**/*.ts": {
       "maxDuration": 60
     }
-  },
-  "env": {
-    "DATABASE_URL": "@database_url"
   }
 }
