@@ -4,7 +4,7 @@ import { S3Client, PutObjectCommand } from "@aws-sdk/client-s3";
 import fs from "fs";
 
 const prisma = new PrismaClient();
-const DB_PATH = "./sqlite-cache.db";
+const DB_PATH = "./sqlite-cache.db";;
 
 async function syncToSqliteAndUpload() {
   console.log("🔄 Syncing PostgreSQL to SQLite and uploading to S3...\n");

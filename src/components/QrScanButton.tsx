@@ -437,60 +437,99 @@ export default function QrScanButton() {
             {/* Attendance Status Display */}
             {attendanceStatus && (
               <div className="mt-4 space-y-3">
-                {/* Summary */}
-                <div className="flex gap-2 justify-center text-sm">
-                  <span className="px-2 py-1 rounded bg-green-100 text-green-700">
-                    ✓ {attendanceStatus.summary.success}
-                  </span>
-                  <span className="px-2 py-1 rounded bg-yellow-100 text-yellow-700">
-                    ⚠ {attendanceStatus.summary.alreadyMarked}
-                  </span>
-                  <span className="px-2 py-1 rounded bg-red-100 text-red-700">
-                    ✗ {attendanceStatus.summary.failed}
-                  </span>
+                {/* Compact Summary Cards */}
+                <div className="grid grid-cols-2 gap-2 text-sm">
+                  <div className="bg-green-50 border border-green-200 rounded-lg p-3 text-center">
+                    <div className="text-2xl font-bold text-green-700">
+                      {attendanceStatus.summary.success}
+                    </div>
+                    <div className="text-green-600 text-xs font-medium">
+                      ✓ Marked
+                    </div>
+                  </div>
+                  
+                  <div className="bg-red-50 border border-red-200 rounded-lg p-3 text-center">
+                    <div className="text-2xl font-bold text-red-700">
+                      {attendanceStatus.summary.failed}
+                    </div>
+                    <div className="text-red-600 text-xs font-medium">
+                      ✗ Failed
+                    </div>
+                  </div>
+                  
+                  {attendanceStatus.summary.alreadyMarked > 0 && (
+                    <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-3 text-center">
+                      <div className="text-2xl font-bold text-yellow-700">
+                        {attendanceStatus.summary.alreadyMarked}
+                      </div>
+                      <div className="text-yellow-600 text-xs font-medium">
+                        ⚠ Already Marked
+                      </div>
+                    </div>
+                  )}
+                  
                   {attendanceStatus.summary.pending > 0 && (
-                    <span className="px-2 py-1 rounded bg-gray-100 text-gray-700">
-                      ⏳ {attendanceStatus.summary.pending}
+                    <div className="bg-gray-50 border border-gray-200 rounded-lg p-3 text-center">
+                      <div className="text-2xl font-bold text-gray-700">
+                        {attendanceStatus.summary.pending}
+                      </div>
+                      <div className="text-gray-600 text-xs font-medium">
+                        ⏳ Processing...
+                      </div>
+                    </div>
+                  )}
+                </div>
+
+                {/* Progress Text */}
+                <div className="text-center text-sm text-muted-foreground">
+                  {attendanceStatus.isComplete ? (
+                    <span className="text-green-600 font-medium">
+                      ✓ All attendance processed!
+                    </span>
+                  ) : (
+                    <span>
+                      Processing {attendanceStatus.summary.total - attendanceStatus.summary.pending}/{attendanceStatus.summary.total} students
                     </span>
                   )}
                 </div>
 
-                {/* User List */}
-                <div className="max-h-48 overflow-y-auto space-y-1 border rounded-lg p-2">
-                  {attendanceStatus.logs.map((log) => (
-                    <div
-                      key={log.id}
-                      className="flex items-center justify-between text-sm py-1 px-2 rounded hover:bg-muted"
-                    >
-                      <div className="flex items-center gap-2">
-                        {renderStatusIcon(log.status)}
-                        <span className="font-medium">{log.userName}</span>
-                        <span className="text-muted-foreground text-xs">
-                          ({log.stuID})
-                        </span>
-                      </div>
-                      <span
-                        className={`text-xs ${
-                          log.status === "success"
-                            ? "text-green-600"
-                            : log.status === "failed"
-                            ? "text-red-600"
-                            : log.status === "already_marked"
-                            ? "text-yellow-600"
-                            : "text-gray-500"
-                        }`}
-                      >
-                        {getStatusLabel(log.status)}
-                      </span>
+                {/* Collapsible Details */}
+                {attendanceStatus.logs.length > 0 && (
+                  <details className="group">
+                    <summary className="cursor-pointer text-sm text-blue-600 hover:text-blue-700 font-medium text-center list-none">
+                      <span className="group-open:hidden">Show Details ↓</span>
+                      <span className="hidden group-open:inline">Hide Details ↑</span>
+                    </summary>
+                    <div className="mt-2 max-h-48 overflow-y-auto space-y-1 border rounded-lg p-2 bg-gray-50">
+                      {attendanceStatus.logs.map((log) => (
+                        <div
+                          key={log.id}
+                          className="flex items-center justify-between text-xs py-1.5 px-2 rounded bg-white"
+                        >
+                          <div className="flex items-center gap-2">
+                            {renderStatusIcon(log.status)}
+                            <span className="font-medium truncate max-w-[120px]">{log.userName}</span>
+                            <span className="text-muted-foreground">
+                              {log.stuID}
+                            </span>
+                          </div>
+                          <span
+                            className={`text-xs font-medium ${
+                              log.status === "success"
+                                ? "text-green-600"
+                                : log.status === "failed"
+                                ? "text-red-600"
+                                : log.status === "already_marked"
+                                ? "text-yellow-600"
+                                : "text-gray-500"
+                            }`}
+                          >
+                            {getStatusLabel(log.status)}
+                          </span>
+                        </div>
+                      ))}
                     </div>
-                  ))}
-                </div>
-
-                {/* Completion message */}
-                {attendanceStatus.isComplete && (
-                  <p className="text-center text-sm text-green-600 font-medium">
-                    ✓ All attendance processed!
-                  </p>
+                  </details>
                 )}
               </div>
             )}
