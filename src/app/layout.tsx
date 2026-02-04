@@ -3,8 +3,8 @@ import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { ThemeProvider } from "next-themes";
 import { ClerkProvider } from "@clerk/nextjs";
-import "@/cron/refreshCookies";
-import "@/cron/notificationCron";
+// ❌ REMOVED: Cron jobs should NOT run in layout (serverless incompatible)
+// Use Vercel Cron Jobs instead: /api/cron/notifications and /api/cron/refresh-cookies
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
