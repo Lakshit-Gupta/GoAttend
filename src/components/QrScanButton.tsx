@@ -9,30 +9,8 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { QrCodeIcon, ZoomInIcon, ZoomOutIcon, CameraIcon, CheckCircleIcon, XCircleIcon, ClockIcon, AlertCircleIcon } from "lucide-react";
+import { QrCodeIcon, ZoomInIcon, ZoomOutIcon, CameraIcon } from "lucide-react";
 import { BarcodeDetector } from "barcode-detector";
-
-// Types for attendance status
-interface AttendanceLogEntry {
-  id: string;
-  userName: string;
-  stuID: string;
-  status: "pending" | "success" | "failed" | "already_marked";
-  error: string | null;
-}
-
-interface AttendanceStatusResponse {
-  batchId: string;
-  isComplete: boolean;
-  summary: {
-    total: number;
-    pending: number;
-    success: number;
-    failed: number;
-    alreadyMarked: number;
-  };
-  logs: AttendanceLogEntry[];
-}
 
 export default function QrScanButton() {
   const [showQrDialog, setShowQrDialog] = useState(false);
@@ -46,16 +24,10 @@ export default function QrScanButton() {
   const [cameras, setCameras] = useState<MediaDeviceInfo[]>([]);
   const [selectedCameraId, setSelectedCameraId] = useState<string | null>(null);
 
-  // Attendance status polling state
-  const [batchId, setBatchId] = useState<string | null>(null);
-  const [attendanceStatus, setAttendanceStatus] = useState<AttendanceStatusResponse | null>(null);
-  const [isPolling, setIsPolling] = useState(false);
-
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
   const scanningRef = useRef(false);
   const rafRef = useRef<number | null>(null);
-  const pollingRef = useRef<NodeJS.Timeout | null>(null);
 
   // Enumerate available cameras
   const enumerateCameras = useCallback(async () => {
@@ -98,55 +70,8 @@ export default function QrScanButton() {
     }
   };
 
-  // Poll for attendance status
-  const pollAttendanceStatus = useCallback(async (batchIdToCheck: string) => {
-    try {
-      const response = await fetch(`/api/attendance-status/${batchIdToCheck}`);
-      if (response.ok) {
-        const data: AttendanceStatusResponse = await response.json();
-        setAttendanceStatus(data);
-        
-        if (data.isComplete) {
-          setIsPolling(false);
-          if (pollingRef.current) {
-            clearInterval(pollingRef.current);
-            pollingRef.current = null;
-          }
-        }
-      }
-    } catch (err) {
-      console.error("Error polling attendance status:", err);
-    }
-  }, []);
-
-  // Start polling when we have a batchId
-  useEffect(() => {
-    if (batchId && isPolling) {
-      // Initial fetch
-      pollAttendanceStatus(batchId);
-      
-      // Poll every 1 second
-      pollingRef.current = setInterval(() => {
-        pollAttendanceStatus(batchId);
-      }, 1000);
-    }
-
-    return () => {
-      if (pollingRef.current) {
-        clearInterval(pollingRef.current);
-        pollingRef.current = null;
-      }
-    };
-  }, [batchId, isPolling, pollAttendanceStatus]);
-
   const handleDialogClose = (open: boolean) => {
     setShowQrDialog(open);
-    if (!open) {
-      // Reset state when closing
-      setBatchId(null);
-      setAttendanceStatus(null);
-      setIsPolling(false);
-    }
   };
 
   const handleZoom = async (direction: "in" | "out") => {
@@ -214,8 +139,6 @@ export default function QrScanButton() {
     setError(null);
     setScannedText(null);
     setApiMessage(null);
-    setBatchId(null);
-    setAttendanceStatus(null);
     try {
       const constraints: MediaStreamConstraints = {
         video: selectedCameraId 
@@ -259,12 +182,7 @@ export default function QrScanButton() {
                   if (!response.ok) {
                     setError(data.error || "Failed to mark attendance.");
                   } else {
-                    setApiMessage(data.message || "Processing attendance...");
-                    // Start polling if we got a batchId
-                    if (data.batchId) {
-                      setBatchId(data.batchId);
-                      setIsPolling(true);
-                    }
+                    setApiMessage(data.message || "Attendance marked successfully!");
                   }
                 } catch (error) {
                   setError("An unexpected error occurred.");
@@ -324,35 +242,6 @@ export default function QrScanButton() {
       stopCamera();
     };
   }, [showQrDialog, startCameraAndScan, stopCamera]);
-
-  // Render status icon based on status
-  const renderStatusIcon = (status: string) => {
-    switch (status) {
-      case "success":
-        return <CheckCircleIcon className="w-4 h-4 text-green-500" />;
-      case "failed":
-        return <XCircleIcon className="w-4 h-4 text-red-500" />;
-      case "already_marked":
-        return <AlertCircleIcon className="w-4 h-4 text-yellow-500" />;
-      case "pending":
-      default:
-        return <ClockIcon className="w-4 h-4 text-gray-400 animate-pulse" />;
-    }
-  };
-
-  const getStatusLabel = (status: string) => {
-    switch (status) {
-      case "success":
-        return "Marked";
-      case "failed":
-        return "Failed";
-      case "already_marked":
-        return "Already Marked";
-      case "pending":
-      default:
-        return "Processing...";
-    }
-  };
 
   return (
     <>
@@ -433,106 +322,6 @@ export default function QrScanButton() {
               <p className="mt-3 text-sm text-blue-600">{apiMessage}</p>
             )}
             {error && <p className="mt-3 text-sm text-red-600">{error}</p>}
-
-            {/* Attendance Status Display */}
-            {attendanceStatus && (
-              <div className="mt-4 space-y-3">
-                {/* Compact Summary Cards */}
-                <div className="grid grid-cols-2 gap-2 text-sm">
-                  <div className="bg-green-50 border border-green-200 rounded-lg p-3 text-center">
-                    <div className="text-2xl font-bold text-green-700">
-                      {attendanceStatus.summary.success}
-                    </div>
-                    <div className="text-green-600 text-xs font-medium">
-                      ✓ Marked
-                    </div>
-                  </div>
-                  
-                  <div className="bg-red-50 border border-red-200 rounded-lg p-3 text-center">
-                    <div className="text-2xl font-bold text-red-700">
-                      {attendanceStatus.summary.failed}
-                    </div>
-                    <div className="text-red-600 text-xs font-medium">
-                      ✗ Failed
-                    </div>
-                  </div>
-                  
-                  {attendanceStatus.summary.alreadyMarked > 0 && (
-                    <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-3 text-center">
-                      <div className="text-2xl font-bold text-yellow-700">
-                        {attendanceStatus.summary.alreadyMarked}
-                      </div>
-                      <div className="text-yellow-600 text-xs font-medium">
-                        ⚠ Already Marked
-                      </div>
-                    </div>
-                  )}
-                  
-                  {attendanceStatus.summary.pending > 0 && (
-                    <div className="bg-gray-50 border border-gray-200 rounded-lg p-3 text-center">
-                      <div className="text-2xl font-bold text-gray-700">
-                        {attendanceStatus.summary.pending}
-                      </div>
-                      <div className="text-gray-600 text-xs font-medium">
-                        ⏳ Processing...
-                      </div>
-                    </div>
-                  )}
-                </div>
-
-                {/* Progress Text */}
-                <div className="text-center text-sm text-muted-foreground">
-                  {attendanceStatus.isComplete ? (
-                    <span className="text-green-600 font-medium">
-                      ✓ All attendance processed!
-                    </span>
-                  ) : (
-                    <span>
-                      Processing {attendanceStatus.summary.total - attendanceStatus.summary.pending}/{attendanceStatus.summary.total} students
-                    </span>
-                  )}
-                </div>
-
-                {/* Collapsible Details */}
-                {attendanceStatus.logs.length > 0 && (
-                  <details className="group">
-                    <summary className="cursor-pointer text-sm text-blue-600 hover:text-blue-700 font-medium text-center list-none">
-                      <span className="group-open:hidden">Show Details ↓</span>
-                      <span className="hidden group-open:inline">Hide Details ↑</span>
-                    </summary>
-                    <div className="mt-2 max-h-48 overflow-y-auto space-y-1 border rounded-lg p-2 bg-gray-50">
-                      {attendanceStatus.logs.map((log) => (
-                        <div
-                          key={log.id}
-                          className="flex items-center justify-between text-xs py-1.5 px-2 rounded bg-white"
-                        >
-                          <div className="flex items-center gap-2">
-                            {renderStatusIcon(log.status)}
-                            <span className="font-medium truncate max-w-[120px]">{log.userName}</span>
-                            <span className="text-muted-foreground">
-                              {log.stuID}
-                            </span>
-                          </div>
-                          <span
-                            className={`text-xs font-medium ${
-                              log.status === "success"
-                                ? "text-green-600"
-                                : log.status === "failed"
-                                ? "text-red-600"
-                                : log.status === "already_marked"
-                                ? "text-yellow-600"
-                                : "text-gray-500"
-                            }`}
-                          >
-                            {getStatusLabel(log.status)}
-                          </span>
-                        </div>
-                      ))}
-                    </div>
-                  </details>
-                )}
-              </div>
-            )}
           </div>
 
           <div className="mt-4">
@@ -555,9 +344,6 @@ export default function QrScanButton() {
                   onClick={() => {
                     setScannedText(null);
                     setApiMessage(null);
-                    setBatchId(null);
-                    setAttendanceStatus(null);
-                    setIsPolling(false);
                     stopCamera();
                     startCameraAndScan();
                   }}
