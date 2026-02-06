@@ -14,9 +14,6 @@ export default function UserForm({ userData }: { userData: User | null }) {
   const router = useRouter();
   const [email, setEmail] = useState(userData?.email || "");
   const [password, setPassword] = useState(userData?.password || "");
-  const [whatsappNumber, setWhatsappNumber] = useState(
-    userData?.whatsappNumber || ""
-  );
   const [showPassword, setShowPassword] = useState(false);
   const [verifyLoading, setVerifyLoading] = useState(false);
   const [error, setError] = useState("");
@@ -47,7 +44,6 @@ export default function UserForm({ userData }: { userData: User | null }) {
       const response = await axios.post("/api/camu-credentials", {
         email,
         password,
-        whatsappNumber,
       });
       if (response.data.message === "Correct credentials") {
         setSuccessMessage("Credentials verified successfully!");
@@ -128,18 +124,6 @@ export default function UserForm({ userData }: { userData: User | null }) {
           type="email"
           value={email}
           onChange={(e) => setEmail(e.target.value)}
-          className={error ? "border-red-500" : ""}
-        />
-      </div>
-
-      <div className="space-y-2">
-        <Label htmlFor="whatsapp">WhatsApp Number</Label>
-        <Input
-          id="whatsapp"
-          placeholder="Don't enter number with +91"
-          type="text"
-          value={whatsappNumber}
-          onChange={(e) => setWhatsappNumber(e.target.value)}
           className={error ? "border-red-500" : ""}
         />
       </div>

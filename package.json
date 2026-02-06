@@ -10,6 +10,7 @@
     "lint": "next lint"
   },
   "dependencies": {
+    "@aws-sdk/client-sns": "^3.985.0",
     "@clerk/elements": "^0.23.53",
     "@clerk/nextjs": "^6.31.0",
     "@prisma/client": "^6.19.2",

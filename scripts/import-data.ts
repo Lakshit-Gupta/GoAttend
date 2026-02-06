@@ -15,13 +15,12 @@ interface ExportedData {
     inUse: boolean;
     stuID: string;
     cookie: string | null;
-    whatsappNumber: string | null;
     isAdmin: boolean;
-    getNotification: boolean;
+    notificationsEnabled: boolean;
     allowed: boolean;
     userObject: unknown;
-    emailNotification: boolean;
-    whatsappNotification: boolean;
+    telegramChatId: string | null;
+    telegramNotification: boolean;
     createdAt: string;
   }>;
   notifications: Array<{
@@ -78,13 +77,12 @@ async function importData() {
             inUse: user.inUse,
             stuID: user.stuID,
             cookie: user.cookie,
-            whatsappNumber: user.whatsappNumber,
             isAdmin: user.isAdmin,
-            getNotification: user.getNotification,
+            notificationsEnabled: user.notificationsEnabled,
             allowed: user.allowed,
             userObject: user.userObject as object,
-            emailNotification: user.emailNotification,
-            whatsappNotification: user.whatsappNotification,
+            telegramChatId: user.telegramChatId,
+            telegramNotification: user.telegramNotification,
             createdAt: new Date(user.createdAt),
           },
         });

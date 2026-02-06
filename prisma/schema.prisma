@@ -4,30 +4,27 @@ generator client {
 }
 
 datasource db {
-  provider = "postgresql"
-  url      = env("DATABASE_URL")
-  // Direct connection without pgbouncer for migrations/introspection
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
   directUrl = env("DATABASE_URL_UNPOOLED")
 }
 
 model User {
-  id                   String  @id @default(cuid())
-  clerkId              String  @unique
-  email                String  @unique
+  id                   String   @id @default(cuid())
+  clerkId              String   @unique
+  email                String   @unique
   password             String
-  userData             Json?   @default("{}")
-  inUse                Boolean @default(false)
-  stuID                String  @unique
+  userData             Json?    @default("{}")
+  inUse                Boolean  @default(false)
+  stuID                String   @unique
   cookie               String?
-  whatsappNumber       String?
   isAdmin              Boolean @default(false)
-  getNotification      Boolean @default(false)
-  allowed              Boolean @default(false)
-  userObject           Json?   @default("{}")
-  emailNotification    Boolean @default(false)
-  whatsappNotification Boolean @default(false)
-
-  createdAt DateTime @default(now())
+  allowed              Boolean  @default(false)
+  userObject            Json?    @default("{}")
+  notificationsEnabled  Boolean  @default(false)
+  telegramChatId        String?  @unique
+  telegramNotification  Boolean  @default(false)
+  createdAt             DateTime @default(now())
 }
 
 model Notification {
@@ -35,6 +32,8 @@ model Notification {
   userId    String
   timestamp DateTime @default(now())
   send      Boolean  @default(false)
+  message   String?
+  type      String   @default("email")
 }
 
 model AttendanceLog {
@@ -43,7 +42,7 @@ model AttendanceLog {
   userId    String
   userName  String
   stuID     String
-  status    String   @default("pending") // pending, success, failed, already_marked
+  status    String   @default("pending")
   error     String?
   createdAt DateTime @default(now())
 

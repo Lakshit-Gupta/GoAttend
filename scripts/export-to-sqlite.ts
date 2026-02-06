@@ -30,13 +30,12 @@ interface User {
   inUse: boolean;
   stuID: string;
   cookie: string | null;
-  whatsappNumber: string | null;
   isAdmin: boolean;
-  getNotification: boolean;
+  notificationsEnabled: boolean;
   allowed: boolean;
   userObject: any;
-  emailNotification: boolean;
-  whatsappNotification: boolean;
+  telegramChatId: string | null;
+  telegramNotification: boolean;
   createdAt: Date;
 }
 
@@ -76,13 +75,12 @@ async function exportToSQLite() {
         inUse: true,
         stuID: true,
         cookie: true,
-        whatsappNumber: true,
         isAdmin: true,
-        getNotification: true,
+        notificationsEnabled: true,
         allowed: true,
         userObject: true,
-        emailNotification: true,
-        whatsappNotification: true,
+        telegramChatId: true,
+        telegramNotification: true,
         createdAt: true,
       }
     }) as User[];
@@ -138,13 +136,12 @@ async function exportToSQLite() {
         inUse INTEGER NOT NULL DEFAULT 0,
         stuID TEXT NOT NULL,
         cookie TEXT,
-        whatsappNumber TEXT,
         isAdmin INTEGER NOT NULL DEFAULT 0,
-        getNotification INTEGER NOT NULL DEFAULT 1,
+        notificationsEnabled INTEGER NOT NULL DEFAULT 0,
         allowed INTEGER NOT NULL DEFAULT 1,
         userObject TEXT,
-        emailNotification INTEGER NOT NULL DEFAULT 1,
-        whatsappNotification INTEGER NOT NULL DEFAULT 0,
+        telegramChatId TEXT,
+        telegramNotification INTEGER NOT NULL DEFAULT 0,
         createdAt TEXT NOT NULL
       );
 
@@ -187,9 +184,9 @@ async function exportToSQLite() {
     const insertUser = db.prepare(`
       INSERT INTO "User" (
         id, clerkId, email, password, userData, inUse, stuID, cookie,
-        whatsappNumber, isAdmin, getNotification, allowed, userObject,
-        emailNotification, whatsappNotification, createdAt
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        isAdmin, notificationsEnabled, allowed, userObject,
+        telegramChatId, telegramNotification, createdAt
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
     `);
 
     const insertMany = db.transaction((users: User[]) => {
@@ -203,13 +200,12 @@ async function exportToSQLite() {
           user.inUse ? 1 : 0,
           user.stuID,
           user.cookie,
-          user.whatsappNumber,
           user.isAdmin ? 1 : 0,
-          user.getNotification ? 1 : 0,
+          user.notificationsEnabled ? 1 : 0,
           user.allowed ? 1 : 0,
           JSON.stringify(user.userObject),
-          user.emailNotification ? 1 : 0,
-          user.whatsappNotification ? 1 : 0,
+          user.telegramChatId,
+          user.telegramNotification ? 1 : 0,
           user.createdAt.toISOString()
         );
       }

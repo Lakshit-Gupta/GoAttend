@@ -10,18 +10,13 @@ export async function POST(request: Request) {
     if (!clerkId) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
-    const { email, password, whatsappNumber } = await request.json();
+    const { email, password } = await request.json();
 
     if (!email || !password) {
       return NextResponse.json(
         { error: "Email and password are required" },
         { status: 400 }
       );
-    }
-
-    let waNumber: string | undefined;
-    if (whatsappNumber && whatsappNumber.trim().length === 10) {
-      waNumber = whatsappNumber.trim();
     }
 
     console.log("🔐 Attempting CAMU login for:", email);
@@ -68,7 +63,6 @@ export async function POST(request: Request) {
       update: {
         email,
         password,
-        whatsappNumber: waNumber,
         userData: loginDetails,
         stuID: loginDetails.Student[0].StuID,
         cookie: response.headers["set-cookie"]?.join("; "),
@@ -77,7 +71,6 @@ export async function POST(request: Request) {
         clerkId,
         email,
         password,
-        whatsappNumber: waNumber,
         userData: loginDetails,
         stuID: loginDetails.Student[0].StuID,
         cookie: response.headers["set-cookie"]?.join("; "),

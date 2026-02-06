@@ -1,7 +1,24 @@
-import { sendEmail } from "@/lib/sendMail";
-import { sendWaMessage } from "@/lib/sendWaMessage";
 import { prisma } from "@/lib/prisma";
+import { publishAttendanceNotification } from "@/lib/sns";
 import axios from "axios";
+
+// Type definition for CAMU user object
+interface CAMUUserObject {
+  PrID: string | number;
+  CrID: string | number;
+  AcYr: string | number;
+  DeptID: string | number;
+  SemID: string | number;
+  StuID?: string;
+  [key: string]: unknown;
+}
+
+// Type definition for user data
+interface UserData {
+  firstName?: string;
+  lastName?: string;
+  [key: string]: unknown;
+}
 
 // Simple lock for cron job - prevents overlapping executions
 let isProcessing = false;
@@ -80,11 +97,11 @@ export const handleSendNotifications = async () => {
           }).replace(/\//g, '-');
 
           const timetableBody = {
-            PrID: (user.userObject as any).PrID,
-            CrID: (user.userObject as any).CrID,
-            AcYr: (user.userObject as any).AcYr,
-            DeptID: (user.userObject as any).DeptID,
-            SemID: (user.userObject as any).SemID,
+            PrID: (user.userObject as CAMUUserObject).PrID,
+            CrID: (user.userObject as CAMUUserObject).CrID,
+            AcYr: (user.userObject as CAMUUserObject).AcYr,
+            DeptID: (user.userObject as CAMUUserObject).DeptID,
+            SemID: (user.userObject as CAMUUserObject).SemID,
             start: dateStr,
             end: dateStr,
             usrTime: timeStr,
@@ -126,31 +143,22 @@ export const handleSendNotifications = async () => {
             console.log("Attended Subjects:", attendedSubjects);
             console.log("Last Subject:", attendedSubjects.at(-1));
 
-            if (user.getNotification && attendedSubjects.at(-1)) {
-              if (user.emailNotification) {
-                await sendEmail(
-                  user.email,
-                  `Attendance marked successfully for ${attendedSubjects.at(
-                    -1
-                  )} at ${new Date(timestamp).toLocaleString()}`
-                );
-                console.log("Email sent successfully", attendedSubjects.at(-1));
-              }
-              if (
-                user.whatsappNotification &&
-                user.whatsappNumber?.length === 10
-              ) {
-                await sendWaMessage(
-                  user.whatsappNumber,
-                  `Attendance marked successfully for ${attendedSubjects.at(
-                    -1
-                  )} at ${new Date(timestamp).toLocaleString()}`
-                );
-                console.log(
-                  "WhatsApp message sent successfully",
-                  attendedSubjects.at(-1)
-                );
-              }
+            // Send Telegram notification via SNS
+            if (user.notificationsEnabled && user.telegramNotification && user.telegramChatId && attendedSubjects.at(-1)) {
+              const userData = user.userData as UserData;
+              await publishAttendanceNotification({
+                userId: user.id,
+                name: `${userData?.firstName || ""} ${userData?.lastName || ""}`.trim(),
+                studentId: user.stuID,
+                status: "success",
+                timestamp: new Date(timestamp).toISOString(),
+                batchId: notification.id,
+                telegramChatId: user.telegramChatId,
+              });
+              console.log(
+                "Telegram notification sent via SNS",
+                attendedSubjects.at(-1)
+              );
             }
           }
         }

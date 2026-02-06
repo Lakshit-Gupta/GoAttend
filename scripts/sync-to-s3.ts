@@ -26,10 +26,9 @@ async function syncToSqliteAndUpload() {
       "inUse" INTEGER DEFAULT 0,
       "stuID" TEXT,
       cookie TEXT,
-      "getNotification" INTEGER DEFAULT 0,
-      "emailNotification" INTEGER DEFAULT 0,
-      "whatsappNotification" INTEGER DEFAULT 0,
-      "whatsappNumber" TEXT
+      "notificationsEnabled" INTEGER DEFAULT 0,
+      "telegramChatId" TEXT,
+      "telegramNotification" INTEGER DEFAULT 0
     );
   `);
 
@@ -62,8 +61,8 @@ async function syncToSqliteAndUpload() {
   // Insert users into SQLite
   const insertUser = sqlite.prepare(`
     INSERT OR REPLACE INTO "User" 
-    (id, email, password, "inUse", "stuID", cookie, "getNotification", "emailNotification", "whatsappNotification", "whatsappNumber")
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    (id, email, password, "inUse", "stuID", cookie, "notificationsEnabled", "telegramChatId", "telegramNotification")
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
   `);
 
   let activeCount = 0;
@@ -75,10 +74,9 @@ async function syncToSqliteAndUpload() {
       user.inUse ? 1 : 0,
       user.stuID || "",
       user.cookie || "",
-      user.getNotification ? 1 : 0,
-      user.emailNotification ? 1 : 0,
-      user.whatsappNotification ? 1 : 0,
-      user.whatsappNumber || ""
+      user.notificationsEnabled ? 1 : 0,
+      user.telegramChatId || "",
+      user.telegramNotification ? 1 : 0
     );
     if (user.inUse) {
       console.log(`  ✅ ${user.email} (stuID: ${user.stuID})`);
