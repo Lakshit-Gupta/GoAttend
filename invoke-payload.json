@@ -1,0 +1,1 @@
+{"detail-type":"Scheduled Event","source":"aws.events","resources":["arn:aws:events:ap-south-1:943766360681:rule/attendance-daily-sync"],"detail":{}}
