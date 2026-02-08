@@ -47,7 +47,7 @@ export function TelegramSettings({ user }: TelegramSettingsProps) {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>📱 Telegram Notifications</CardTitle>
+        <CardTitle> Telegram Notifications</CardTitle>
         <CardDescription>
           Get attendance notifications on Telegram
         </CardDescription>
@@ -57,6 +57,16 @@ export function TelegramSettings({ user }: TelegramSettingsProps) {
           <Label>Step 1: Start the Bot</Label>
           <p className="text-sm text-muted-foreground">
             Open Telegram and search for <code className="bg-muted px-1 py-0.5 rounded">@z_attendance_automation_bot</code>
+            <br />
+            or{" "}
+            <a 
+              href="https://t.me/z_attend_bot" 
+              target="_blank" 
+              rel="noopener noreferrer"
+              className="text-primary underline hover:no-underline"
+            >
+              click here to talk to the bot
+            </a>
             <br />
             Send <code className="bg-muted px-1 py-0.5 rounded">/start</code> to the bot
           </p>

@@ -1,7 +1,7 @@
 # Timetable API Fix - Knowledge Transfer
 
 ## Problem Summary
-The timetable API (`/api/Timetable/get`) was failing because we were sending too much data in the request body.
+The timetable API (`/api/Timetable/get`) was failing because we were sending too much data in the request body. This was causing the automated notification system to fail when fetching student schedules.
 
 ## Root Cause
 **OLD CODE** was spreading the entire `userObject` (50+ fields) into the API request:
@@ -51,10 +51,18 @@ const timetableBody = {
 };
 ```
 
+## Impact on System
+This fix enables the automated notification system to work correctly:
+- **Cron Job** (`src/cron/notificationCron.ts`) runs every 3 seconds in production
+- **Notification Handler** (`src/lib/handleSendNotifications.ts`) fetches timetables
+- **Multi-channel Delivery** sends notifications via Email, Telegram, and AWS SNS
+- **Student Schedules** are retrieved and checked for upcoming classes
+
 ## Files Modified
 - **`src/lib/handleSendNotifications.ts`** (lines 68-97)
   - Changed from spreading `userObject` to extracting only 5 IDs
   - Fixed time format from `en-US` to `en-GB` (DD-MM-YYYY instead of MM-DD-YYYY)
+  - Integrated with Email, Telegram, and SNS notification systems
 
 ## Data Flow
 ```
@@ -68,6 +76,12 @@ Extract at Runtime:
   - SemID (changes per semester)
   ↓
 Send to Timetable API ✅
+  ↓
+Receive Schedule Data
+  ↓
+Parse & Send Notifications
+  ↓
+Deliver via Email / Telegram / SMS
 ```
 
 ## Why We Don't Store IDs Separately
@@ -91,6 +105,7 @@ npx tsx scripts/test-timetable-NEW-CORRECT.ts # New correct approach
 | Request size | 782 bytes | 316 bytes |
 | Unnecessary data | 18 fields | 0 fields |
 | API success rate | ❌ Failing | ✅ Working |
+| Notification system | ❌ Broken | ✅ Operational |
 
 ## Important Notes
 1. **Method is POST** (not GET) - Already correct in original code
@@ -98,6 +113,8 @@ npx tsx scripts/test-timetable-NEW-CORRECT.ts # New correct approach
 3. **Time format**: `"DD-MM-YYYY, HH:MM AM/PM"` (e.g., "22-01-2026, 11:45 AM")
 4. **Cookie authentication** required in request headers
 5. **userObject refresh**: Run `/api/studentprog/getStudProg` to update when semester/year changes
+6. **Error handling**: Function includes try-catch with fallback mechanisms
+7. **Cron integration**: This API is called automatically every 3 seconds by notification cron
 
 ## Quick Reference
 ```typescript
@@ -122,12 +139,23 @@ timetableRequest = {
 ## Verification
 To verify the fix works:
 1. Log into the app
-2. Check browser DevTools → Network tab
-3. Look for POST to `/api/Timetable/get`
-4. Verify request body has only 11 fields (not 29)
-5. Verify response status is 200 with Periods array
+2. Enable notifications for your account
+3. Check Vercel logs for cron execution
+4. Monitor browser DevTools → Network tab (if manually testing)
+5. Look for POST to `/api/Timetable/get`
+6. Verify request body has only 11 fields (not 29)
+7. Verify response status is 200 with Periods array
+8. Confirm notifications are being sent (Email/Telegram/SMS)
+
+## Related Files
+- `src/lib/handleSendNotifications.ts` - Uses this API to fetch timetables
+- `src/cron/notificationCron.ts` - Triggers notification handler every 3 seconds
+- `prisma/schema.prisma` - User model stores userObject with required IDs
+- `src/app/api/user/route.ts` - Fetches and updates userObject from CAMU
 
 ---
 **Date Fixed**: January 22, 2026  
-**Impact**: Timetable API calls now work correctly  
+**Last Updated**: February 9, 2026  
+**Status**: ✅ Operational  
+**Impact**: Timetable API calls now work correctly, notification system fully functional  
 **Breaking Changes**: None (backwards compatible)
