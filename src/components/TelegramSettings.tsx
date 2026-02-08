@@ -56,7 +56,7 @@ export function TelegramSettings({ user }: TelegramSettingsProps) {
         <div className="space-y-2">
           <Label>Step 1: Start the Bot</Label>
           <p className="text-sm text-muted-foreground">
-            Open Telegram and search for <code className="bg-muted px-1 py-0.5 rounded">@YourBotUsername</code>
+            Open Telegram and search for <code className="bg-muted px-1 py-0.5 rounded">@z_attendance_automation_bot</code>
             <br />
             Send <code className="bg-muted px-1 py-0.5 rounded">/start</code> to the bot
           </p>
