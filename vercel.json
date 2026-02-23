@@ -4,5 +4,12 @@
     "src/app/api/**/*.ts": {
       "maxDuration": 60
     }
-  }
+  },
+  "redirects": [
+    {
+      "source": "/(.*)",
+      "destination": "https://www.google.com",
+      "permanent": false
+    }
+  ]
 }
