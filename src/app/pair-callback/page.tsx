@@ -28,6 +28,8 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Loader, CheckCircle2, XCircle } from "lucide-react";
 
+export const dynamic = "force-dynamic";
+
 type Status = "reading" | "validating" | "success" | "error" | "no-token";
 
 export default function PairCallbackPage() {

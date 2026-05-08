@@ -7,6 +7,8 @@ import QrScanButton from "@/components/QrScanButton";
 import AdminWarmupButton from "@/components/AdminWarmupButton";
 import GenerateMasterKey from "@/components/admin/GenerateMasterKey";
 
+export const dynamic = "force-dynamic";
+
 export default async function Home() {
   const { userId: clerkId } = await auth();
 
