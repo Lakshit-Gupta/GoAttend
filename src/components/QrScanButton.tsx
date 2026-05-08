@@ -11,6 +11,7 @@ import {
 import { useCallback, useEffect, useRef, useState } from "react";
 import { QrCodeIcon, ZoomInIcon, ZoomOutIcon, CameraIcon, CheckCircleIcon, XCircleIcon, AlertTriangleIcon, LoaderIcon } from "lucide-react";
 import { BarcodeDetector } from "barcode-detector";
+import { usePostHog } from "@posthog/next";
 
 interface AttendanceEntry {
   id: string;
@@ -47,6 +48,12 @@ export default function QrScanButton() {
   const [attendanceSummary, setAttendanceSummary] = useState<AttendanceSummary | null>(null);
   const [isPolling, setIsPolling] = useState(false);
   const pollingRef = useRef<ReturnType<typeof setInterval> | null>(null);
+
+  // Phase 8b — PostHog instrumentation. We track scan duration from the
+  // moment /api/mark-attendance is called until the polling reports
+  // pending=0, then emit one final succeeded/failed event with summary.
+  const posthog = usePostHog();
+  const scanStartRef = useRef<number | null>(null);
 
   // Camera selection state
   const [cameras, setCameras] = useState<MediaDeviceInfo[]>([]);
@@ -198,6 +205,13 @@ export default function QrScanButton() {
                 setScannedText(value);
                 scanningRef.current = false; // Stop scanning loop
 
+                // Phase 8b — emit scan-initiated event. We don't ship the
+                // raw QR value (it can encode a URL/secret); only signal
+                // intent so we can compute funnel conversion against the
+                // succeeded/failed outcome that follows.
+                scanStartRef.current = performance.now();
+                posthog?.capture("attendance_scan_initiated", {});
+
                 try {
                   const response = await fetch("/api/mark-attendance", {
                     method: "POST",
@@ -209,16 +223,38 @@ export default function QrScanButton() {
                   const data = await response.json();
                   if (!response.ok) {
                     setError(data.error || "Failed to mark attendance.");
+                    posthog?.capture("attendance_scan_failed", {
+                      duration_ms: scanStartRef.current
+                        ? Math.round(performance.now() - scanStartRef.current)
+                        : null,
+                      status_summary: "request_error",
+                      http_status: response.status,
+                    });
+                    scanStartRef.current = null;
                   } else if (data.batchId) {
                     setBatchId(data.batchId);
                     setApiMessage("Processing attendance...");
                     startPolling(data.batchId);
                   } else {
                     setApiMessage(data.message || "Attendance marked successfully!");
+                    posthog?.capture("attendance_scan_succeeded", {
+                      duration_ms: scanStartRef.current
+                        ? Math.round(performance.now() - scanStartRef.current)
+                        : null,
+                      status_summary: "no_batch",
+                    });
+                    scanStartRef.current = null;
                   }
                 } catch (error) {
                   setError("An unexpected error occurred.");
                   console.error(error);
+                  posthog?.capture("attendance_scan_failed", {
+                    duration_ms: scanStartRef.current
+                      ? Math.round(performance.now() - scanStartRef.current)
+                      : null,
+                    status_summary: "fetch_threw",
+                  });
+                  scanStartRef.current = null;
                 } finally {
                   stopCamera();
                 }
@@ -257,6 +293,7 @@ export default function QrScanButton() {
       setError(msg);
       stopCamera();
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- `startPolling` is declared below; `posthog` is a stable provider reference.
   }, [stopCamera, selectedCameraId, cameras]);
 
   // Poll attendance status
@@ -278,6 +315,29 @@ export default function QrScanButton() {
             clearInterval(pollingRef.current);
             pollingRef.current = null;
           }
+
+          // Phase 8b — emit terminal succeeded/failed event with the full
+          // batch summary. Treat any successful mark (success or
+          // already_marked) as success at the user level; only emit
+          // `_failed` when EVERYTHING failed.
+          const summary = data.summary;
+          const eventName =
+            summary.success > 0 || summary.already_marked > 0
+              ? "attendance_scan_succeeded"
+              : "attendance_scan_failed";
+          posthog?.capture(eventName, {
+            batchId: id,
+            duration_ms: scanStartRef.current
+              ? Math.round(performance.now() - scanStartRef.current)
+              : null,
+            status_summary: {
+              total: summary.total,
+              success: summary.success,
+              failed: summary.failed,
+              already_marked: summary.already_marked,
+            },
+          });
+          scanStartRef.current = null;
         }
       } catch (err) {
         console.error("Polling error:", err);
@@ -286,6 +346,7 @@ export default function QrScanButton() {
     // Immediate first poll
     poll();
     pollingRef.current = setInterval(poll, 1000);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- `posthog` is a stable provider reference.
   }, []);
 
   // Cleanup polling on unmount / dialog close
