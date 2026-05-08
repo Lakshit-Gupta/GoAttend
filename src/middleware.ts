@@ -13,9 +13,19 @@ export default clerkMiddleware(async (auth, request) => {
   const session = await auth();
   if (!session.userId) {
     if (isApiRoute(request)) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+      return NextResponse.json(
+        { error: "Unauthorized" },
+        {
+          status: 401,
+          headers: {
+            "Cache-Control": "private, no-store, max-age=0, must-revalidate",
+            Pragma: "no-cache",
+          },
+        },
+      );
     }
     await auth.protect();
+    return;
   }
 });
 
