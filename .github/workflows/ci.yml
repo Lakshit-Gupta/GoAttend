@@ -8,15 +8,42 @@ jobs:
   test:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      # The cross-lang crypto test reads `backend-go-v3/internal/crypto/{aesgcm,envelope}.go`
+      # from a sibling directory. Clone the backend repo at ../backend-go-v3
+      # before checking out app-v2 (which lands at $GITHUB_WORKSPACE). The
+      # script resolves BACKEND_GO_V3_PATH = ../backend-go-v3 from app-v2/scripts/.
+      - name: checkout backend (sibling)
+        uses: actions/checkout@v4
+        with:
+          repository: Lakshit-Gupta/z-attendance-automation-backend
+          path: backend-go-v3
+      - name: checkout app-v2
+        uses: actions/checkout@v4
+        with:
+          path: app-v2
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.25'
       - uses: oven-sh/setup-bun@v1
       - name: install
+        working-directory: app-v2
         run: bun install --frozen-lockfile
       - name: prisma generate
+        working-directory: app-v2
         run: bunx prisma generate
+      - name: cross-language crypto compatibility
+        working-directory: app-v2
+        run: bun run scripts/test-cross-lang-crypto.ts
+        env:
+          # 32-byte all-zero base64 — purely for cross-language byte-identity
+          # checks. NOT a production secret. Override via the
+          # ENCRYPTION_KEY_FOR_CI repo secret if you ever want to swap it.
+          ENCRYPTION_KEY: ${{ secrets.ENCRYPTION_KEY_FOR_CI || 'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=' }}
       - name: typecheck
+        working-directory: app-v2
         run: bunx tsc --noEmit
       - name: lint
+        working-directory: app-v2
         run: bunx next lint
       # Build step intentionally omitted from CI: Vercel performs the
       # production build with real Clerk + DB env vars on every push to
