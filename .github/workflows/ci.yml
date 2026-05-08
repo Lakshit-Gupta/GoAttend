@@ -1,0 +1,25 @@
+name: CI
+on:
+  push:
+    branches: [master]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v1
+      - name: install
+        run: bun install --frozen-lockfile
+      - name: prisma generate
+        run: bunx prisma generate
+      - name: typecheck
+        run: bunx tsc --noEmit
+      - name: lint
+        run: bunx next lint
+      - name: build
+        env:
+          NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY: pk_test_dummy
+          DATABASE_URL: postgresql://dummy:dummy@localhost/dummy
+        run: bun run build
