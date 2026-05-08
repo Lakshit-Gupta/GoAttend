@@ -3,6 +3,8 @@ import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { ThemeProvider } from "next-themes";
 import { ClerkProvider } from "@clerk/nextjs";
+import { PostHogProvider, PostHogPageView } from "@posthog/next";
+import { PostHogIdentify } from "@/components/PostHogIdentify";
 // ❌ REMOVED: Cron jobs should NOT run in layout (serverless incompatible)
 // Use Vercel Cron Jobs instead: /api/cron/notifications and /api/cron/refresh-cookies
 
@@ -36,14 +38,29 @@ export default function RootLayout({
           className={`${geistSans.variable} ${geistMono.variable} antialiased`}
           suppressHydrationWarning
         >
-          <ThemeProvider
-            attribute="class"
-            defaultTheme="system"
-            enableSystem
-            disableTransitionOnChange
+          {/*
+            Phase 8b — PostHog product analytics.
+            - api_host: '/ingest' routes events through our own origin (see
+              next.config.ts rewrites) so ad-blockers don't drop them.
+            - respect_dnt: true honours Do-Not-Track.
+            - bootstrapFlags: true enables server-side flag evaluation so
+              the client SDK starts with flags resolved (no flicker).
+          */}
+          <PostHogProvider
+            clientOptions={{ api_host: "/ingest", ui_host: "https://us.posthog.com", respect_dnt: true }}
+            bootstrapFlags
           >
-            {children}
-          </ThemeProvider>
+            <PostHogPageView />
+            <PostHogIdentify />
+            <ThemeProvider
+              attribute="class"
+              defaultTheme="system"
+              enableSystem
+              disableTransitionOnChange
+            >
+              {children}
+            </ThemeProvider>
+          </PostHogProvider>
         </body>
       </html>
     </ClerkProvider>
