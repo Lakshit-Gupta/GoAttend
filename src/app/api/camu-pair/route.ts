@@ -65,6 +65,11 @@ export async function POST(request: Request) {
     );
   }
 
+  // Diagnostic preview only — never log the full secret.
+  console.log(
+    `[camu-pair] received refreshToken len=${refreshToken.length} prefix=${refreshToken.slice(0, 12)}... suffix=...${refreshToken.slice(-8)}`,
+  );
+
   // ── Step 2: load + validate the master encryption key ────────────────────
   const masterKeyB64 = process.env.ENCRYPTION_KEY;
   if (!masterKeyB64) {
