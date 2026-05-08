@@ -31,6 +31,22 @@ export default function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  // PostHog is optional. When NEXT_PUBLIC_POSTHOG_KEY is not set (e.g. local
+  // dev without a PostHog account), bypass the provider entirely so the app
+  // still boots. The PostHogIdentify component also no-ops in this state.
+  const posthogEnabled = Boolean(process.env.NEXT_PUBLIC_POSTHOG_KEY);
+
+  const themedChildren = (
+    <ThemeProvider
+      attribute="class"
+      defaultTheme="system"
+      enableSystem
+      disableTransitionOnChange
+    >
+      {children}
+    </ThemeProvider>
+  );
+
   return (
     <ClerkProvider>
       <html lang="en" suppressHydrationWarning>
@@ -38,29 +54,18 @@ export default function RootLayout({
           className={`${geistSans.variable} ${geistMono.variable} antialiased`}
           suppressHydrationWarning
         >
-          {/*
-            Phase 8b — PostHog product analytics.
-            - api_host: '/ingest' routes events through our own origin (see
-              next.config.ts rewrites) so ad-blockers don't drop them.
-            - respect_dnt: true honours Do-Not-Track.
-            - bootstrapFlags: true enables server-side flag evaluation so
-              the client SDK starts with flags resolved (no flicker).
-          */}
-          <PostHogProvider
-            clientOptions={{ api_host: "/ingest", ui_host: "https://us.posthog.com", respect_dnt: true }}
-            bootstrapFlags
-          >
-            <PostHogPageView />
-            <PostHogIdentify />
-            <ThemeProvider
-              attribute="class"
-              defaultTheme="system"
-              enableSystem
-              disableTransitionOnChange
+          {posthogEnabled ? (
+            <PostHogProvider
+              clientOptions={{ api_host: "/ingest", ui_host: "https://us.posthog.com", respect_dnt: true }}
+              bootstrapFlags
             >
-              {children}
-            </ThemeProvider>
-          </PostHogProvider>
+              <PostHogPageView />
+              <PostHogIdentify />
+              {themedChildren}
+            </PostHogProvider>
+          ) : (
+            themedChildren
+          )}
         </body>
       </html>
     </ClerkProvider>

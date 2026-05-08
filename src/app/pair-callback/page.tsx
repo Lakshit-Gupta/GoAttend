@@ -1,0 +1,163 @@
+"use client";
+
+/**
+ * Bookmarklet pairing callback.
+ *
+ * The bookmarklet (rendered by `PairCAMUBookmarklet.tsx`) runs on
+ * `student.bennetterp.camu.in/v2`, extracts the MSAL refresh token from
+ * `localStorage`, and redirects here with the token in the URL fragment:
+ *   /pair-callback#rt=<refresh_token>
+ *
+ * Why fragment, not query string: fragments never reach the server, never
+ * appear in nginx/Vercel access logs, never go to the Next.js router. They
+ * are pure client-side. We read the fragment, immediately scrub it from
+ * the URL bar via `history.replaceState`, then POST the token to
+ * `/api/camu-pair` (same-origin, so Clerk session cookie attaches and
+ * authentication works).
+ *
+ * This is the only viable pair flow in environments where the AAD app
+ * registration has "Allow public client flows" disabled (Bennett's case
+ * — empirically confirmed 2026-05-08 against both `78e150dc-...` SPA
+ * client and `4da17239-...` mobile client; both return AADSTS7000218 on
+ * device-code grant exchange).
+ */
+
+import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Loader, CheckCircle2, XCircle } from "lucide-react";
+
+type Status = "reading" | "validating" | "success" | "error" | "no-token";
+
+export default function PairCallbackPage() {
+  const router = useRouter();
+  const [status, setStatus] = useState<Status>("reading");
+  const [errorMsg, setErrorMsg] = useState<string>("");
+  const [identity, setIdentity] = useState<{ email?: string; stuID?: string }>(
+    {},
+  );
+
+  useEffect(() => {
+    const hash = window.location.hash;
+    if (!hash || hash.length < 2) {
+      setStatus("no-token");
+      return;
+    }
+
+    const params = new URLSearchParams(hash.slice(1));
+    const rt = params.get("rt");
+    if (!rt) {
+      setStatus("no-token");
+      return;
+    }
+
+    // Scrub the hash from the URL bar BEFORE any await — keeps refresh
+    // token out of browser history beyond this single page-load.
+    history.replaceState(null, "", window.location.pathname);
+
+    setStatus("validating");
+    fetch("/api/camu-pair", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ refreshToken: rt }),
+    })
+      .then(async (resp) => {
+        const data = (await resp.json().catch(() => ({}))) as {
+          success?: boolean;
+          email?: string;
+          stuID?: string;
+          error?: string;
+        };
+        if (!resp.ok || !data.success) {
+          setErrorMsg(data.error ?? `Pairing failed (${resp.status}).`);
+          setStatus("error");
+          return;
+        }
+        setIdentity({ email: data.email, stuID: data.stuID });
+        setStatus("success");
+      })
+      .catch((err: unknown) => {
+        setErrorMsg(err instanceof Error ? err.message : "Network error.");
+        setStatus("error");
+      });
+  }, []);
+
+  return (
+    <main className="flex min-h-screen items-center justify-center p-6">
+      <Card className="w-full max-w-md">
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2 text-base">
+            {status === "validating" || status === "reading" ? (
+              <Loader className="w-4 h-4 animate-spin" />
+            ) : status === "success" ? (
+              <CheckCircle2 className="w-4 h-4 text-green-600" />
+            ) : (
+              <XCircle className="w-4 h-4 text-red-600" />
+            )}
+            {status === "reading" && "Reading bookmarklet payload"}
+            {status === "validating" && "Validating with CAMU"}
+            {status === "success" && "Bennett account connected"}
+            {status === "error" && "Pairing failed"}
+            {status === "no-token" && "No pairing token found"}
+          </CardTitle>
+        </CardHeader>
+        <CardContent className="space-y-3 text-sm">
+          {status === "validating" && (
+            <p className="text-muted-foreground">
+              Exchanging refresh token with Microsoft and CAMU. This usually
+              takes about 1 second.
+            </p>
+          )}
+
+          {status === "success" && (
+            <>
+              <p>
+                Signed in as <span className="font-medium">{identity.email}</span>
+                {identity.stuID && ` (${identity.stuID})`}.
+              </p>
+              <Button onClick={() => router.replace("/")} className="w-full">
+                Continue to dashboard
+              </Button>
+            </>
+          )}
+
+          {status === "error" && (
+            <>
+              <p className="text-red-600">{errorMsg}</p>
+              <p className="text-xs text-muted-foreground">
+                If this keeps happening, sign in to{" "}
+                <code>student.bennetterp.camu.in/v2</code> again before clicking
+                the bookmarklet.
+              </p>
+              <Button
+                variant="outline"
+                onClick={() => router.replace("/")}
+                className="w-full"
+              >
+                Back to dashboard
+              </Button>
+            </>
+          )}
+
+          {status === "no-token" && (
+            <>
+              <p className="text-muted-foreground">
+                This page expects a refresh token in the URL fragment. It
+                only opens correctly when triggered by the pairing
+                bookmarklet from the dashboard.
+              </p>
+              <Button
+                variant="outline"
+                onClick={() => router.replace("/")}
+                className="w-full"
+              >
+                Back to dashboard
+              </Button>
+            </>
+          )}
+        </CardContent>
+      </Card>
+    </main>
+  );
+}

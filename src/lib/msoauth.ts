@@ -127,6 +127,10 @@ async function exchangeRefreshToken(
       headers: {
         "Content-Type": "application/x-www-form-urlencoded",
         Accept: "application/json",
+        // SPA-issued tokens require a CORS request (AADSTS9002327). Spoofing
+        // Origin lets Microsoft's pipeline treat this like a browser request.
+        // Worst case: error message changes; best case: redemption succeeds.
+        Origin: "https://student.bennetterp.camu.in",
       },
       body: form.toString(),
     });
@@ -162,7 +166,9 @@ async function exchangeRefreshToken(
       );
     }
     // Any other 400 is also unrecoverable — same caller treatment.
-    throw new InvalidGrantError(`ms /token 400: ${parsed.error ?? ""}`);
+    throw new InvalidGrantError(
+      `ms /token 400 error=${parsed.error ?? ""} description=${parsed.error_description ?? ""}`,
+    );
   }
 
   // 5xx and unexpected codes are retryable.

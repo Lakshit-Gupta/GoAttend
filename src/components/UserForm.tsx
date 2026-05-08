@@ -25,6 +25,7 @@ import { Switch } from "@/components/ui/switch";
 import { Eye, EyeOff, Loader, ChevronDown, ChevronUp } from "lucide-react";
 import axios from "axios";
 import { User } from "@/generated/prisma";
+import PairCAMUBookmarklet from "./PairCAMUBookmarklet";
 import PairCAMUDeviceFlow from "./PairCAMUDeviceFlow";
 
 export default function UserForm({ userData }: { userData: User | null }) {
@@ -34,6 +35,11 @@ export default function UserForm({ userData }: { userData: User | null }) {
   // Whether the admin has chosen to reveal the legacy email+password form.
   // Default false — even for admins, the OAuth flow is primary.
   const [legacyVisible, setLegacyVisible] = useState(false);
+
+  // Device Code Flow is blocked at Bennett's AAD app reg ("Allow public
+  // client flows" disabled — AADSTS7000218 on /token). Admins can still
+  // expand this to retry it manually if Bennett ever flips the toggle.
+  const [deviceFlowVisible, setDeviceFlowVisible] = useState(false);
 
   // Automation toggle — orthogonal to auth mode.
   const [automateAttendance, setAutomateAttendance] = useState(
@@ -73,8 +79,8 @@ export default function UserForm({ userData }: { userData: User | null }) {
         Sign in with your Bennett Microsoft account to connect CAMU.
       </p>
 
-      {/* Primary: OAuth Device Code Flow */}
-      <PairCAMUDeviceFlow />
+      {/* Primary: bookmarklet pair (Device Code Flow blocked at AAD level) */}
+      <PairCAMUBookmarklet />
 
       {/* Automation toggle */}
       <div className="flex flex-col gap-2 pt-2 border-t">
@@ -91,6 +97,29 @@ export default function UserForm({ userData }: { userData: User | null }) {
           <p className="text-sm text-green-500">{toggleSuccess}</p>
         )}
       </div>
+
+      {/* Admin-gated: Device Code Flow (currently broken at AAD; kept for retry) */}
+      {isAdmin && (
+        <div className="pt-2 border-t">
+          <button
+            type="button"
+            onClick={() => setDeviceFlowVisible((v) => !v)}
+            className="flex items-center justify-between w-full text-xs font-medium text-muted-foreground hover:text-foreground transition"
+          >
+            <span>Try Device Code Flow (admin, currently blocked)</span>
+            {deviceFlowVisible ? (
+              <ChevronUp className="w-3 h-3" />
+            ) : (
+              <ChevronDown className="w-3 h-3" />
+            )}
+          </button>
+          {deviceFlowVisible && (
+            <div className="mt-3">
+              <PairCAMUDeviceFlow />
+            </div>
+          )}
+        </div>
+      )}
 
       {/* Admin-gated: legacy email+password fallback */}
       {isAdmin && (
