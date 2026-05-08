@@ -5,6 +5,7 @@ import UserDetail from "@/components/UserDetail";
 import { TelegramSettings } from "@/components/TelegramSettings";
 import QrScanButton from "@/components/QrScanButton";
 import AdminWarmupButton from "@/components/AdminWarmupButton";
+import GenerateMasterKey from "@/components/admin/GenerateMasterKey";
 
 export default async function Home() {
   const { userId: clerkId } = await auth();
@@ -20,8 +21,9 @@ export default async function Home() {
     <main className="flex min-h-screen flex-col items-center justify-center">
       {/* Admin Controls - Only visible to admins */}
       {isAdmin && (
-        <div className="fixed top-4 right-4 z-50">
+        <div className="fixed top-4 right-4 z-50 flex flex-col items-end gap-2">
           <AdminWarmupButton />
+          <GenerateMasterKey />
         </div>
       )}
 
