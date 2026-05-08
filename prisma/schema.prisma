@@ -13,18 +13,45 @@ model User {
   id                   String   @id @default(cuid())
   clerkId              String   @unique
   email                String   @unique
-  password             String
+
+  // Legacy email/password CAMU auth — kept for the optional rollback path.
+  // Now nullable because OAuth users won't have a password.
+  password             String?
+
   userData             Json?    @default("{}")
   inUse                Boolean  @default(false)
   stuID                String   @unique
   cookie               String?
-  isAdmin              Boolean @default(false)
+  isAdmin              Boolean  @default(false)
   allowed              Boolean  @default(false)
-  userObject            Json?    @default("{}")
-  notificationsEnabled  Boolean  @default(false)
-  telegramChatId        String?  @unique
-  telegramNotification  Boolean  @default(false)
-  createdAt             DateTime @default(now())
+  userObject           Json?    @default("{}")
+  notificationsEnabled Boolean  @default(false)
+  telegramChatId       String?  @unique
+  telegramNotification Boolean  @default(false)
+  createdAt            DateTime @default(now())
+
+  // ─── CAMU OAuth Migration (Path B) ───────────────────────────────────────
+  // Microsoft refresh token, encrypted with this user's per-user DEK.
+  // Stored as base64(nonce ‖ ciphertext ‖ tag).
+  msRefreshToken         String?
+
+  // Per-user data encryption key, encrypted with the master key (env var).
+  // Generated at first pairing; reused for the lifetime of the pairing.
+  // Stored as base64(nonce ‖ ciphertext ‖ tag).
+  encryptedDEK           String?
+
+  // When the current refresh token was issued. Used by the cron's WHERE clause:
+  //   msRefreshTokenIssuedAt < now - 18h  →  refresh due to keep MS sliding window alive.
+  msRefreshTokenIssuedAt DateTime?
+
+  // When the current connect.sid will expire (CAMU sets it ~30 days out).
+  // Cron WHERE clause: cookieExpiresAt < now + 24h  →  refresh proactively.
+  cookieExpiresAt        DateTime?
+
+  // Per-user override of the global CAMU_AUTH_MODE flag.
+  // 'oauth'  — use Microsoft refresh token chain (default)
+  // 'legacy' — use stored email+password (broken upstream; preserved for rollback)
+  authMode               String   @default("oauth")
 }
 
 model Notification {

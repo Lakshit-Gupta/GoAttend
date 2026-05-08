@@ -4,12 +4,5 @@
     "src/app/api/**/*.ts": {
       "maxDuration": 60
     }
-  },
-  "redirects": [
-    {
-      "source": "/(.*)",
-      "destination": "https://www.linkedin.com/in/priyanka-chauhan-928844230/",
-      "permanent": false
-    }
-  ]
+  }
 }
