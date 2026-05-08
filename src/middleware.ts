@@ -1,13 +1,20 @@
 import { clerkMiddleware, createRouteMatcher } from "@clerk/nextjs/server";
+import { NextResponse } from "next/server";
 
 const isPublicRoute = createRouteMatcher([
   "/sign-in(.*)",
   "/sign-up(.*)",
-  "/api/webhooks(.*)",  // Allow all webhook routes including Clerk's
+  "/api/webhooks(.*)", // Allow all webhook routes including Clerk's
 ]);
+const isApiRoute = createRouteMatcher(["/api/(.*)"]);
 
 export default clerkMiddleware(async (auth, request) => {
-  if (!isPublicRoute(request)) {
+  if (isPublicRoute(request)) return;
+  const session = await auth();
+  if (!session.userId) {
+    if (isApiRoute(request)) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
     await auth.protect();
   }
 });
