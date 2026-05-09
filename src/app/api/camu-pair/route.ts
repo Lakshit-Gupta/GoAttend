@@ -168,6 +168,12 @@ export async function POST(request: Request) {
   }
 
   // ── Step 5: envelope-encrypt the rotated refresh token ──────────────────
+  //
+  // NOTE: legacy (unprefixed) format by default. To opt into the v1 DEK
+  // version-byte format (#28), pass `true` as the 3rd arg to encryptForUser
+  // AND set DEK_VERSIONING_ENABLED=true on the Lambda env so the Go side
+  // also stamps the prefix on rotation-time re-wraps. Both decoders accept
+  // both formats unconditionally, so the flip is one-way safe.
   let encryptedDEK: string;
   let encryptedToken: string;
   try {
