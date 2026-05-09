@@ -41,9 +41,17 @@ export interface ValidateAndExchangeResult {
   newRefreshToken: string;
   /**
    * `output.data.logindetails` from CAMU's response. Used by the pairing
-   * endpoint to populate `User.email`, `User.stuID`, and `User.userObject`.
+   * endpoint to populate `User.email` and `User.stuID`.
    */
   loginDetails: Record<string, unknown>;
+  /**
+   * `output.data.progressionData` from CAMU. Index 0 carries
+   * PrID/CrID/AcYr/DeptID/SemID — required by the Lambda schedule backfill
+   * cron's CAMU /api/Timetable/get body. Vercel stores progressionData[0]
+   * (flattened) as `User.userObject` so existing handlers + the new backfill
+   * can read these IDs at the top level.
+   */
+  progressionData?: Record<string, unknown>[];
 }
 
 /** Microsoft 400 invalid_grant — user must re-pair. */
@@ -75,6 +83,7 @@ interface LambdaExchangeOK {
   cookie: string;
   cookieExpiresAt: string;
   loginDetails: Record<string, unknown>;
+  progressionData?: Record<string, unknown>[];
 }
 
 interface LambdaExchangeError {
@@ -147,6 +156,7 @@ export async function validateAndExchange(
       cookieExpiresAt: new Date(parsed.cookieExpiresAt),
       newRefreshToken: parsed.refreshToken,
       loginDetails: parsed.loginDetails,
+      progressionData: parsed.progressionData,
     };
   }
 

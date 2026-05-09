@@ -18,7 +18,7 @@
  * the per-user DEK that decrypts it.
  */
 
-import { NextResponse } from "next/server";
+import { NextResponse, after } from "next/server";
 import { auth } from "@clerk/nextjs/server";
 import type { Prisma } from "@/generated/prisma/client.js";
 import { prisma } from "@/lib/prisma";
@@ -195,6 +195,18 @@ export async function POST(request: Request) {
     );
   }
 
+  // userObject schema contract (matches the legacy pre-OAuth shape that
+  // GetTimetableInternal + the schedule-refresh cron expect at the TOP LEVEL):
+  //   { PrID, CrID, AcYr, DeptID, SemID, ... }
+  // CAMU returns these under output.data.progressionData[0]. Fall back to
+  // logindetails if progressionData is missing — older CAMU responses or
+  // students with no active enrollment won't have it; the timetable backfill
+  // will then skip them with `userObject lacks PrID`.
+  const userObject =
+    (validateResult.progressionData &&
+      validateResult.progressionData[0]) ||
+    (loginDetails as unknown as Record<string, unknown>);
+
   // ── Step 5: envelope-encrypt the rotated refresh token ──────────────────
   //
   // NOTE: legacy (unprefixed) format by default. To opt into the v1 DEK
@@ -218,13 +230,14 @@ export async function POST(request: Request) {
 
   // ── Step 6: upsert User row ──────────────────────────────────────────────
   const now = new Date();
+  let upsertedUserId: string;
   try {
-    await prisma.user.upsert({
+    const upserted = await prisma.user.upsert({
       where: { clerkId },
       update: {
         email,
         stuID,
-        userObject: loginDetails as unknown as Prisma.InputJsonValue,
+        userObject: userObject as unknown as Prisma.InputJsonValue,
         cookie: validateResult.cookie,
         cookieExpiresAt: validateResult.cookieExpiresAt,
         msRefreshToken: encryptedToken,
@@ -236,7 +249,7 @@ export async function POST(request: Request) {
         clerkId,
         email,
         stuID,
-        userObject: loginDetails as unknown as Prisma.InputJsonValue,
+        userObject: userObject as unknown as Prisma.InputJsonValue,
         cookie: validateResult.cookie,
         cookieExpiresAt: validateResult.cookieExpiresAt,
         msRefreshToken: encryptedToken,
@@ -245,6 +258,7 @@ export async function POST(request: Request) {
         authMode: "oauth",
       },
     });
+    upsertedUserId = upserted.id;
   } catch (err) {
     console.error("[camu-pair] Prisma upsert failed:", err);
     return NextResponse.json(
@@ -256,5 +270,42 @@ export async function POST(request: Request) {
   console.log(
     `[camu-pair] paired clerkId=${clerkId} stuID=${stuID} email=${email}`,
   );
+
+  // Batch L: schedule backfill happens async after the response. Vercel's
+  // `after()` keeps the function alive until the work completes, unlike a
+  // raw fire-and-forget which gets killed on response. Failures here are
+  // non-fatal — the weekly cron will catch it on the next tick.
+  after(async () => {
+    const apiBase = process.env.NEXT_PUBLIC_API_URL;
+    const internalKey = process.env.INTERNAL_API_KEY;
+    if (!apiBase || !internalKey) return;
+    try {
+      const url = `${apiBase.replace(/\/$/, "")}/api/internal/refresh-schedule`;
+      const r = await fetch(url, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "X-Internal-Key": internalKey,
+        },
+        body: JSON.stringify({ userId: upsertedUserId }),
+        cache: "no-store",
+      });
+      if (!r.ok) {
+        console.warn(
+          `[camu-pair] post-pair refresh-schedule for user ${upsertedUserId} returned status=${r.status}`,
+        );
+      } else {
+        console.log(
+          `[camu-pair] post-pair refresh-schedule for user ${upsertedUserId} OK`,
+        );
+      }
+    } catch (err) {
+      console.warn(
+        `[camu-pair] post-pair refresh-schedule for user ${upsertedUserId} threw:`,
+        err,
+      );
+    }
+  });
+
   return NextResponse.json({ success: true, stuID, email });
 }

@@ -43,7 +43,6 @@ export default function QrScanButton() {
   const [zoom, setZoom] = useState(1);
 
   // Attendance result polling state
-  const [batchId, setBatchId] = useState<string | null>(null);
   const [attendanceLogs, setAttendanceLogs] = useState<AttendanceEntry[]>([]);
   const [attendanceSummary, setAttendanceSummary] = useState<AttendanceSummary | null>(null);
   const [isPolling, setIsPolling] = useState(false);
@@ -144,10 +143,16 @@ export default function QrScanButton() {
     }
 
     try {
-      await videoTrack.applyConstraints({
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        advanced: [{ zoom: newZoom }] as any,
-      });
+      // `zoom` is implementation-specific (Chromium/Android), not part of the
+      // standard MediaTrackConstraintSet — declare locally so we get type
+      // safety on the value while signalling the spec gap to the reader.
+      type ZoomConstraint = MediaTrackConstraintSet & { zoom?: number };
+      const zoomConstraints: MediaTrackConstraints & {
+        advanced?: ZoomConstraint[];
+      } = {
+        advanced: [{ zoom: newZoom }],
+      };
+      await videoTrack.applyConstraints(zoomConstraints);
       setZoom(newZoom);
     } catch (error) {
       console.error("Error applying zoom:", error);
@@ -213,13 +218,30 @@ export default function QrScanButton() {
                 posthog?.capture("attendance_scan_initiated", {});
 
                 try {
-                  const response = await fetch("/api/mark-attendance", {
+                  // Batch L: try class-aware broadcast first. On 400 invalid_qr,
+                  // 403 scanner_not_enrolled, or 404 no_enrolled_users_for_period
+                  // we silently fall back to /api/mark-attendance (single-user)
+                  // so a stale UserPeriod cache or unknown QR format doesn't
+                  // break the scan. Anything else (200 batch / 5xx / network)
+                  // is treated as the final outcome.
+                  let usedFallback = false;
+                  let response = await fetch("/api/scan-broadcast", {
                     method: "POST",
-                    headers: {
-                      "Content-Type": "application/json",
-                    },
+                    headers: { "Content-Type": "application/json" },
                     body: JSON.stringify({ qrValue: value }),
                   });
+                  if (
+                    response.status === 400 ||
+                    response.status === 403 ||
+                    response.status === 404
+                  ) {
+                    usedFallback = true;
+                    response = await fetch("/api/mark-attendance", {
+                      method: "POST",
+                      headers: { "Content-Type": "application/json" },
+                      body: JSON.stringify({ qrValue: value }),
+                    });
+                  }
                   const data = await response.json();
                   if (!response.ok) {
                     setError(data.error || "Failed to mark attendance.");
@@ -229,11 +251,15 @@ export default function QrScanButton() {
                         : null,
                       status_summary: "request_error",
                       http_status: response.status,
+                      used_fallback: usedFallback,
                     });
                     scanStartRef.current = null;
                   } else if (data.batchId) {
-                    setBatchId(data.batchId);
-                    setApiMessage("Processing attendance...");
+                    setApiMessage(
+                      usedFallback
+                        ? "Processing attendance..."
+                        : "Marking attendance for everyone in class...",
+                    );
                     startPolling(data.batchId);
                   } else {
                     setApiMessage(data.message || "Attendance marked successfully!");
@@ -242,6 +268,7 @@ export default function QrScanButton() {
                         ? Math.round(performance.now() - scanStartRef.current)
                         : null,
                       status_summary: "no_batch",
+                      used_fallback: usedFallback,
                     });
                     scanStartRef.current = null;
                   }
@@ -522,7 +549,6 @@ export default function QrScanButton() {
                   onClick={() => {
                     setScannedText(null);
                     setApiMessage(null);
-                    setBatchId(null);
                     setAttendanceLogs([]);
                     setAttendanceSummary(null);
                     stopPolling();

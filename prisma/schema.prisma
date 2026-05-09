@@ -75,3 +75,37 @@ model AttendanceLog {
 
   @@index([batchId])
 }
+
+// Class-aware broadcast — denormalized per-user enrollment in each CAMU period.
+// One row per (user, period) pair. Built by Lambda backfill from CAMU
+// /api/Timetable/get; refreshed weekly by EventBridge cron.
+//
+// Lookup pattern from /api/scan-broadcast handler:
+//   1) extract periodId = QR[0:24]
+//   2) WHERE periodId = $1 AND start_at - 5min <= now() <= end_at + 30min
+//   3) if 0 rows → fallback: WHERE ttId = $1 AND <same time-window>  (Phase 0 finding:
+//      CAMU may key QR on TtID rather than PeriodId; both are stored to support either)
+//   4) if still 0 rows → frontend falls back to /api/mark-attendance (single-user)
+//
+// All ID fields are 24-char Mongo ObjectIds from CAMU. Stored as text to avoid
+// any byte-level coupling with CAMU's representation.
+model UserPeriod {
+  id          String   @id @default(cuid())
+  userId      String   // foreign key into User.id (no Prisma relation — Lambda owns reads)
+  periodId    String   // CAMU "PeriodId" (per-period unique)
+  ttId        String   // CAMU "TtID" (groups multi-period subjects within a section)
+  secId       String   // CAMU "SecID" (section ID — students in same SecID typically share periods)
+  subId       String   // CAMU "SubID" (subject ID)
+  subName     String   // human-readable, e.g. "Problem Solving using C ( CSET333 ) ( P-LA-102 )"
+  staffName   String?  // faculty
+  location    String?  // physical room, e.g. "P-LA-102"
+  startAt     DateTime // period start (UTC)
+  endAt       DateTime // period end   (UTC)
+  crsTyp      String?  // "PRC" / "LEC" / "TUT"
+  refreshedAt DateTime @default(now()) @updatedAt
+
+  @@unique([userId, periodId])  // upsert key for backfill idempotency
+  @@index([periodId, startAt])  // primary scan-time lookup
+  @@index([ttId, startAt])      // fallback lookup (per Phase 0 finding)
+  @@index([userId, refreshedAt]) // cron iteration: ORDER BY refreshedAt ASC NULLS FIRST
+}
