@@ -15,7 +15,12 @@ jobs:
       - name: checkout backend (sibling)
         uses: actions/checkout@v4
         with:
-          repository: Lakshit-Gupta/z-attendance-automation-backend
+          # Repo was renamed from z-attendance-automation-backend (hyphens) to
+          # z_attendance_automation_backend (underscores). Old name still
+          # redirects on `git fetch` but the GitHub REST API actions/checkout
+          # uses to resolve the default branch returns 404 — surfaces as
+          # "Not Found - https://docs.github.com/rest" with retries.
+          repository: Lakshit-Gupta/z_attendance_automation_backend
           path: backend-go-v3
       - name: checkout app-v2
         uses: actions/checkout@v4
