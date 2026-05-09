@@ -126,10 +126,38 @@ export async function POST(request: Request) {
   } catch (err) {
     if (err instanceof InvalidGrantError) {
       console.warn("[camu-pair] InvalidGrant:", err.message);
-      return NextResponse.json(
-        { error: "Pairing token is invalid. Please re-authenticate with Microsoft." },
-        { status: 400 },
-      );
+
+      // Surface the specific Microsoft AADSTS code so the user knows whether
+      // it's a stale token (recoverable by re-signing-in to CAMU) vs a
+      // tenant Conditional Access policy (recoverable only by interactive
+      // Microsoft sign-in elsewhere) vs a deleted account.
+      const msg = err.message || "";
+      let userMsg =
+        "Pairing token is invalid. Please re-authenticate with Microsoft.";
+      let httpStatus = 400;
+
+      if (msg.includes("AADSTS53003")) {
+        // Conditional Access policy block. Refresh-token grant can't satisfy
+        // policies that demand interactive auth (MFA, device compliance,
+        // sign-in frequency). User must do an interactive Microsoft sign-in
+        // (open office.com or Outlook) within the last few minutes, THEN
+        // re-do the bookmarklet pair.
+        userMsg =
+          "Microsoft requires you to sign in interactively first. Open office.com (or any Microsoft app), sign in with your college account, then re-do the pair within 10 minutes.";
+        httpStatus = 403;
+      } else if (msg.includes("AADSTS70008") || msg.includes("AADSTS70043")) {
+        // Refresh token expired — happens if user idled past the 22.9h SPA
+        // sliding window before re-pairing.
+        userMsg =
+          "The pairing token has expired. Sign in to your college portal again, then click the bookmarklet within a minute.";
+      } else if (msg.includes("AADSTS50034") || msg.includes("AADSTS50057")) {
+        // Account doesn't exist / disabled.
+        userMsg =
+          "Your Microsoft account isn't accepted by the college tenant. Check that you're using the correct college email.";
+        httpStatus = 403;
+      }
+
+      return NextResponse.json({ error: userMsg }, { status: httpStatus });
     }
     if (err instanceof CamuRejectedError) {
       console.error("[camu-pair] CAMU rejected token:", err.message);
