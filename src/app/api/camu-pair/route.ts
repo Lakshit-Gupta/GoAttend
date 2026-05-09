@@ -145,6 +145,15 @@ export async function POST(request: Request) {
         userMsg =
           "Microsoft requires you to sign in interactively first. Open office.com (or any Microsoft app), sign in with your college account, then re-do the pair within 10 minutes.";
         httpStatus = 403;
+      } else if (msg.includes("AADSTS700084")) {
+        // SPA RT past its hard 24-hour lifetime. The user's MSAL cache holds
+        // a token issued >24h ago. SSO sign-in to the portal re-uses the
+        // SAME stale token (silent refresh can't extend a SPA RT past its
+        // absolute limit), so the user MUST do a full Microsoft sign-out
+        // first to force a fresh interactive auth.
+        userMsg =
+          "Your stored Microsoft session is too old. Open https://login.microsoftonline.com/common/oauth2/logout in this browser, then sign in to the college portal again — you'll see a Microsoft sign-in page. After signing in, click the bookmarklet within 1 minute.";
+        httpStatus = 401;
       } else if (msg.includes("AADSTS70008") || msg.includes("AADSTS70043")) {
         // Refresh token expired — happens if user idled past the 22.9h SPA
         // sliding window before re-pairing.
