@@ -36,6 +36,8 @@ interface PairedUserSummary {
   stuID: string;
   isAdmin: boolean;
   createdAt: string;
+  cookieExpiresAt?: string | null;
+  hasOAuth: boolean;
 }
 
 type Day = "MON" | "TUE" | "WED" | "THU" | "FRI" | "SAT" | "SUN";
@@ -243,6 +245,7 @@ export function AdminCafeteriaQr() {
                   <span className="ml-2 font-mono text-[10px] text-muted-foreground">
                     {u.stuID.slice(-6)}
                     {u.isAdmin ? " · admin" : ""}
+                    {!u.hasOAuth ? " · legacy" : ""}
                   </span>
                 </SelectItem>
               ))}
@@ -250,12 +253,12 @@ export function AdminCafeteriaQr() {
           </Select>
           <p className="text-[11px] leading-relaxed text-muted-foreground">
             {usersLoading
-              ? "Fetching list of paired users…"
+              ? "Fetching list of users with active sessions…"
               : usersError
                 ? `Could not load users: ${usersError}`
                 : pairedUsers.length === 0
-                  ? "No OAuth-paired users in the database."
-                  : `${pairedUsers.length} paired user${pairedUsers.length === 1 ? "" : "s"} available.`}
+                  ? "No users with an active CAMU cookie."
+                  : `${pairedUsers.length} user${pairedUsers.length === 1 ? "" : "s"} with active session. "legacy" tag = no OAuth refresh chain (cookie-only; will stop working when cookie expires).`}
           </p>
         </div>
 
