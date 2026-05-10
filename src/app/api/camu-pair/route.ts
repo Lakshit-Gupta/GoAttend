@@ -240,6 +240,15 @@ export async function POST(request: Request) {
   // ── Step 6: upsert User row ──────────────────────────────────────────────
   const now = new Date();
   let upsertedUserId: string;
+  // Re-pair detection: if a row already exists for this Clerk user with a
+  // populated msRefreshToken, this pair attempt is a refresh, not a first
+  // pair. Surfaced in the response so the frontend can show "Refreshed"
+  // instead of "Connected" — purely cosmetic, the upsert is idempotent.
+  const existing = await prisma.user.findUnique({
+    where: { clerkId },
+    select: { msRefreshToken: true },
+  });
+  const wasReturning = !!existing?.msRefreshToken;
   try {
     const upserted = await prisma.user.upsert({
       where: { clerkId },
@@ -316,5 +325,5 @@ export async function POST(request: Request) {
     }
   });
 
-  return NextResponse.json({ success: true, stuID, email });
+  return NextResponse.json({ success: true, stuID, email, wasReturning });
 }

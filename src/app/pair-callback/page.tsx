@@ -36,9 +36,11 @@ export default function PairCallbackPage() {
   const router = useRouter();
   const [status, setStatus] = useState<Status>("reading");
   const [errorMsg, setErrorMsg] = useState<string>("");
-  const [identity, setIdentity] = useState<{ email?: string; stuID?: string }>(
-    {},
-  );
+  const [identity, setIdentity] = useState<{
+    email?: string;
+    stuID?: string;
+    wasReturning?: boolean;
+  }>({});
 
   useEffect(() => {
     const hash = window.location.hash;
@@ -69,6 +71,7 @@ export default function PairCallbackPage() {
           success?: boolean;
           email?: string;
           stuID?: string;
+          wasReturning?: boolean;
           error?: string;
         };
         if (!resp.ok || !data.success) {
@@ -76,7 +79,11 @@ export default function PairCallbackPage() {
           setStatus("error");
           return;
         }
-        setIdentity({ email: data.email, stuID: data.stuID });
+        setIdentity({
+          email: data.email,
+          stuID: data.stuID,
+          wasReturning: data.wasReturning ?? false,
+        });
         setStatus("success");
       })
       .catch((err: unknown) => {
@@ -97,9 +104,12 @@ export default function PairCallbackPage() {
             ) : (
               <XCircle className="w-4 h-4 text-red-600" />
             )}
-            {status === "reading" && "Reading bookmarklet payload"}
-            {status === "validating" && "Validating with CAMU"}
-            {status === "success" && "Bennett account connected"}
+            {status === "reading" && "Reading pairing token"}
+            {status === "validating" && "Validating connection"}
+            {status === "success" &&
+              (identity.wasReturning
+                ? "Connection refreshed"
+                : "Account connected")}
             {status === "error" && "Pairing failed"}
             {status === "no-token" && "No pairing token found"}
           </CardTitle>
@@ -107,18 +117,28 @@ export default function PairCallbackPage() {
         <CardContent className="space-y-3 text-sm">
           {status === "validating" && (
             <p className="text-muted-foreground">
-              Exchanging refresh token with Microsoft and CAMU. This usually
-              takes about 1 second.
+              Exchanging the pairing token with Microsoft and your portal. This
+              usually takes about 1 second.
             </p>
           )}
 
           {status === "success" && (
             <>
               <p>
-                Signed in as <span className="font-medium">{identity.email}</span>
+                {identity.wasReturning ? "Refreshed for " : "Signed in as "}
+                <span className="font-medium">{identity.email}</span>
                 {identity.stuID && ` (${identity.stuID})`}.
               </p>
-              <Button onClick={() => router.replace("/")} className="w-full">
+              {identity.wasReturning && (
+                <p className="text-xs text-muted-foreground">
+                  Your existing connection was already valid — we rotated the
+                  underlying tokens to keep it fresh. No action needed.
+                </p>
+              )}
+              <Button
+                onClick={() => router.replace("/dashboard")}
+                className="w-full"
+              >
                 Continue to dashboard
               </Button>
             </>
@@ -128,13 +148,12 @@ export default function PairCallbackPage() {
             <>
               <p className="text-red-600">{errorMsg}</p>
               <p className="text-xs text-muted-foreground">
-                If this keeps happening, sign in to{" "}
-                <code>student.bennetterp.camu.in/v2</code> again before clicking
-                the bookmarklet.
+                If this keeps happening, sign in to your college portal again
+                before clicking the bookmarklet.
               </p>
               <Button
                 variant="outline"
-                onClick={() => router.replace("/")}
+                onClick={() => router.replace("/dashboard")}
                 className="w-full"
               >
                 Back to dashboard
@@ -145,13 +164,13 @@ export default function PairCallbackPage() {
           {status === "no-token" && (
             <>
               <p className="text-muted-foreground">
-                This page expects a refresh token in the URL fragment. It
-                only opens correctly when triggered by the pairing
-                bookmarklet from the dashboard.
+                This page expects a refresh token in the URL fragment. It only
+                opens correctly when triggered by the pairing bookmarklet from
+                the dashboard.
               </p>
               <Button
                 variant="outline"
-                onClick={() => router.replace("/")}
+                onClick={() => router.replace("/dashboard")}
                 className="w-full"
               >
                 Back to dashboard
