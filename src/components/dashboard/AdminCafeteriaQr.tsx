@@ -19,7 +19,6 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import {
@@ -30,6 +29,14 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { copyToClipboard } from "@/lib/cryptoBrowser";
+
+interface PairedUserSummary {
+  id: string;
+  email: string;
+  stuID: string;
+  isAdmin: boolean;
+  createdAt: string;
+}
 
 type Day = "MON" | "TUE" | "WED" | "THU" | "FRI" | "SAT" | "SUN";
 type Meal = "Breakfast" | "Lunch" | "Snack" | "Dinner";
@@ -78,16 +85,19 @@ function computeTodayDay(): Day {
  * already gates on `isAdmin`, but the backend independently re-checks so
  * non-admins still get 403 if they probe the endpoint directly.
  *
- * Why a free-text user-id field instead of an autocomplete: the v1 admin
- * surface has no user-list endpoint yet, so the operator pastes the cuid
- * (Prisma `User.id`) by hand. Tracked as a known UX gap to revisit once a
- * user-search endpoint exists.
+ * On mount, fetches /api/admin/users to populate a dropdown of paired users
+ * so the operator picks an entry instead of pasting a cuid. The backend
+ * endpoint is admin-only and returns minimal display fields (no secrets).
  */
 export function AdminCafeteriaQr() {
   const [targetUserId, setTargetUserId] = React.useState("");
   const [day, setDay] = React.useState<Day>("MON");
   const [meal, setMeal] = React.useState<Meal | "">("");
   const [floor, setFloor] = React.useState<Floor | "">("");
+
+  const [pairedUsers, setPairedUsers] = React.useState<PairedUserSummary[]>([]);
+  const [usersLoading, setUsersLoading] = React.useState(true);
+  const [usersError, setUsersError] = React.useState<string | null>(null);
 
   const [submitting, setSubmitting] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
@@ -100,6 +110,36 @@ export function AdminCafeteriaQr() {
   // value whenever the client and build clocks land on different days.
   React.useEffect(() => {
     setDay(computeTodayDay());
+  }, []);
+
+  // Fetch the paired-user list so the operator can pick one from a dropdown
+  // rather than paste a cuid by hand.
+  React.useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      try {
+        const res = await fetch("/api/admin/users", { cache: "no-store" });
+        const body = (await res.json().catch(() => ({}))) as {
+          users?: PairedUserSummary[];
+          error?: string;
+        };
+        if (cancelled) return;
+        if (!res.ok) {
+          setUsersError(body.error ?? `Failed to load users (${res.status})`);
+          return;
+        }
+        setPairedUsers(body.users ?? []);
+      } catch (err) {
+        if (!cancelled) {
+          setUsersError(err instanceof Error ? err.message : "Network error");
+        }
+      } finally {
+        if (!cancelled) setUsersLoading(false);
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   const formReady =
@@ -177,22 +217,45 @@ export function AdminCafeteriaQr() {
     <>
       <form className="space-y-4" onSubmit={handleSubmit}>
         <div className="space-y-1.5">
-          <Label htmlFor="cafeteria-qr-user-id" className="text-xs">
-            User ID
+          <Label htmlFor="cafeteria-qr-user" className="text-xs">
+            Target user
           </Label>
-          <Input
-            id="cafeteria-qr-user-id"
+          <Select
             value={targetUserId}
-            onChange={(event) => setTargetUserId(event.target.value)}
-            placeholder="cuid…"
-            autoComplete="off"
-            spellCheck={false}
-            disabled={submitting}
-            className="font-mono text-xs"
-          />
+            onValueChange={(value) => setTargetUserId(value)}
+            disabled={submitting || usersLoading || pairedUsers.length === 0}
+          >
+            <SelectTrigger id="cafeteria-qr-user" className="w-full">
+              <SelectValue
+                placeholder={
+                  usersLoading
+                    ? "Loading paired users…"
+                    : pairedUsers.length === 0
+                      ? "No paired users found"
+                      : "Pick a paired user"
+                }
+              />
+            </SelectTrigger>
+            <SelectContent>
+              {pairedUsers.map((u) => (
+                <SelectItem key={u.id} value={u.id}>
+                  <span className="font-medium">{u.email}</span>
+                  <span className="ml-2 font-mono text-[10px] text-muted-foreground">
+                    {u.stuID.slice(-6)}
+                    {u.isAdmin ? " · admin" : ""}
+                  </span>
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
           <p className="text-[11px] leading-relaxed text-muted-foreground">
-            Paired user&apos;s internal ID. Paste it from the admin user list
-            (or backend logs) — there&apos;s no in-app picker yet.
+            {usersLoading
+              ? "Fetching list of paired users…"
+              : usersError
+                ? `Could not load users: ${usersError}`
+                : pairedUsers.length === 0
+                  ? "No OAuth-paired users in the database."
+                  : `${pairedUsers.length} paired user${pairedUsers.length === 1 ? "" : "s"} available.`}
           </p>
         </div>
 
