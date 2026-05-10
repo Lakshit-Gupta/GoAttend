@@ -71,9 +71,21 @@ model AttendanceLog {
   stuID     String
   status    String   @default("pending")
   error     String?
+  // B1 attendance-stats: links a successful mark to the period it was marked
+  // for. Nullable because (a) single-user /api/mark-attendance fallback has no
+  // period context and (b) all pre-B1 rows obviously can't be backfilled.
+  // Stats query joins UserPeriod ON (userId, periodId) to derive per-subject
+  // attendance %.
+  periodId  String?
   createdAt DateTime @default(now())
 
   @@index([batchId])
+  // Supports the per-user time-window scan (last-N-weeks digest, future
+  // history view).
+  @@index([userId, createdAt])
+  // Supports the stats join + the "did this user already mark this period?"
+  // dedupe inside the stats query.
+  @@index([userId, periodId])
 }
 
 // Class-aware broadcast — denormalized per-user enrollment in each CAMU period.

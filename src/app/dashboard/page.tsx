@@ -8,6 +8,7 @@ import QrScanButton from "@/components/QrScanButton";
 import { TopNav } from "@/components/dashboard/TopNav";
 import { HeroPanel } from "@/components/dashboard/HeroPanel";
 import { SectionCard } from "@/components/dashboard/SectionCard";
+import { AttendanceStats } from "@/components/dashboard/AttendanceStats";
 
 export const dynamic = "force-dynamic";
 
@@ -92,6 +93,20 @@ export default async function Dashboard() {
               <UserForm userData={user} />
             </SectionCard>
           </div>
+
+          {/* Attendance % + bunks-left — full width so the per-subject rows
+              breathe. Only relevant once a user is paired (the API would
+              return an empty array otherwise, but rendering the empty state
+              for an unpaired user is just noise). */}
+          {user?.cookie ? (
+            <SectionCard
+              eyebrow="Where you stand"
+              title="Attendance & bunks"
+              description="Per-subject percentages from your marked periods, and how many more classes you can skip while staying above 75%."
+            >
+              <AttendanceStats />
+            </SectionCard>
+          ) : null}
 
           {/* Notifications — full-width below. Optional, only after pairing. */}
           {user ? (
