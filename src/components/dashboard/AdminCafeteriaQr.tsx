@@ -1,0 +1,361 @@
+"use client";
+
+import * as React from "react";
+import { QRCodeSVG } from "qrcode.react";
+import {
+  AlertCircleIcon,
+  CheckIcon,
+  CopyIcon,
+  LoaderIcon,
+  QrCodeIcon,
+} from "lucide-react";
+
+import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { copyToClipboard } from "@/lib/cryptoBrowser";
+
+type Day = "MON" | "TUE" | "WED" | "THU" | "FRI" | "SAT" | "SUN";
+type Meal = "Breakfast" | "Lunch" | "Snack" | "Dinner";
+type Floor = "ground" | "first";
+
+const DAYS: { value: Day; label: string }[] = [
+  { value: "MON", label: "Mon" },
+  { value: "TUE", label: "Tue" },
+  { value: "WED", label: "Wed" },
+  { value: "THU", label: "Thu" },
+  { value: "FRI", label: "Fri" },
+  { value: "SAT", label: "Sat" },
+  { value: "SUN", label: "Sun" },
+];
+
+const MEALS: Meal[] = ["Breakfast", "Lunch", "Snack", "Dinner"];
+
+const FLOORS: { value: Floor; label: string }[] = [
+  { value: "ground", label: "Ground Floor" },
+  { value: "first", label: "First Floor" },
+];
+
+interface QrResult {
+  qrCdId: string;
+  mealName: string;
+  facName: string;
+  srvDte: string;
+}
+
+/**
+ * Compute today's three-letter day-of-week (MON / TUE / ...) using the host's
+ * local clock. Matches the backend's expected `day` enum used by the upstream
+ * meal-list lookup.
+ */
+function computeTodayDay(): Day {
+  const short = new Date()
+    .toLocaleDateString("en-US", { weekday: "short" })
+    .toUpperCase();
+  const valid: Day[] = ["MON", "TUE", "WED", "THU", "FRI", "SAT", "SUN"];
+  return (valid.find((d) => d === short) ?? "MON") as Day;
+}
+
+/**
+ * Admin-only form that mints a cafeteria meal QR for a paired user, choosing
+ * either floor explicitly. Lives inside the AdminSheet drawer — the parent
+ * already gates on `isAdmin`, but the backend independently re-checks so
+ * non-admins still get 403 if they probe the endpoint directly.
+ *
+ * Why a free-text user-id field instead of an autocomplete: the v1 admin
+ * surface has no user-list endpoint yet, so the operator pastes the cuid
+ * (Prisma `User.id`) by hand. Tracked as a known UX gap to revisit once a
+ * user-search endpoint exists.
+ */
+export function AdminCafeteriaQr() {
+  const [targetUserId, setTargetUserId] = React.useState("");
+  const [day, setDay] = React.useState<Day>("MON");
+  const [meal, setMeal] = React.useState<Meal | "">("");
+  const [floor, setFloor] = React.useState<Floor | "">("");
+
+  const [submitting, setSubmitting] = React.useState(false);
+  const [error, setError] = React.useState<string | null>(null);
+  const [result, setResult] = React.useState<QrResult | null>(null);
+  const [copied, setCopied] = React.useState(false);
+
+  // Default the day picker to today on first mount. Done in an effect (not
+  // useState initializer) to keep the server-rendered HTML deterministic — if
+  // we computed at module level the SSR HTML would mismatch the hydrated
+  // value whenever the client and build clocks land on different days.
+  React.useEffect(() => {
+    setDay(computeTodayDay());
+  }, []);
+
+  const formReady =
+    targetUserId.trim().length > 0 && day && meal && floor && !submitting;
+
+  const handleSubmit = async (event: React.FormEvent) => {
+    event.preventDefault();
+    if (!formReady) return;
+
+    setSubmitting(true);
+    setError(null);
+
+    try {
+      const response = await fetch("/api/admin/cafeteria/qr", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          targetUserId: targetUserId.trim(),
+          day,
+          meal,
+          floor,
+        }),
+      });
+
+      const data: Partial<QrResult> & { error?: string; details?: string } =
+        await response.json().catch(() => ({}));
+
+      if (!response.ok) {
+        const message =
+          data?.error ||
+          data?.details ||
+          `Request failed (${response.status})`;
+        setError(message);
+        return;
+      }
+
+      if (!data.qrCdId) {
+        setError("Backend returned no QR payload.");
+        return;
+      }
+
+      setResult({
+        qrCdId: data.qrCdId,
+        mealName: data.mealName ?? meal,
+        facName:
+          data.facName ??
+          (floor === "ground" ? "Ground Floor" : "First Floor"),
+        srvDte: data.srvDte ?? "",
+      });
+      setCopied(false);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Unknown error");
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const handleCopy = async () => {
+    if (!result) return;
+    const ok = await copyToClipboard(result.qrCdId);
+    setCopied(ok);
+    if (ok) {
+      setTimeout(() => setCopied(false), 2000);
+    }
+  };
+
+  const handleDialogOpenChange = (open: boolean) => {
+    if (!open) {
+      setResult(null);
+      setCopied(false);
+    }
+  };
+
+  return (
+    <>
+      <form className="space-y-4" onSubmit={handleSubmit}>
+        <div className="space-y-1.5">
+          <Label htmlFor="cafeteria-qr-user-id" className="text-xs">
+            User ID
+          </Label>
+          <Input
+            id="cafeteria-qr-user-id"
+            value={targetUserId}
+            onChange={(event) => setTargetUserId(event.target.value)}
+            placeholder="cuid…"
+            autoComplete="off"
+            spellCheck={false}
+            disabled={submitting}
+            className="font-mono text-xs"
+          />
+          <p className="text-[11px] leading-relaxed text-muted-foreground">
+            Paired user&apos;s internal ID. Paste it from the admin user list
+            (or backend logs) — there&apos;s no in-app picker yet.
+          </p>
+        </div>
+
+        <div className="space-y-1.5">
+          <Label htmlFor="cafeteria-qr-day" className="text-xs">
+            Day
+          </Label>
+          <Select
+            value={day}
+            onValueChange={(value) => setDay(value as Day)}
+            disabled={submitting}
+          >
+            <SelectTrigger id="cafeteria-qr-day" className="w-full">
+              <SelectValue placeholder="Pick a day" />
+            </SelectTrigger>
+            <SelectContent>
+              {DAYS.map((d) => (
+                <SelectItem key={d.value} value={d.value}>
+                  {d.label}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
+
+        <fieldset className="space-y-2" disabled={submitting}>
+          <legend className="text-xs font-medium leading-none">Meal</legend>
+          <RadioGroup
+            value={meal}
+            onValueChange={(value) => setMeal(value as Meal)}
+            className="grid grid-cols-2 gap-2"
+          >
+            {MEALS.map((m) => (
+              <Label
+                key={m}
+                htmlFor={`cafeteria-qr-meal-${m}`}
+                className="flex cursor-pointer items-center gap-2 rounded-md border border-border/60 px-3 py-2 text-xs font-normal transition-colors hover:bg-accent has-[[data-state=checked]]:border-foreground/40 has-[[data-state=checked]]:bg-accent"
+              >
+                <RadioGroupItem value={m} id={`cafeteria-qr-meal-${m}`} />
+                <span>{m}</span>
+              </Label>
+            ))}
+          </RadioGroup>
+        </fieldset>
+
+        <fieldset className="space-y-2" disabled={submitting}>
+          <legend className="text-xs font-medium leading-none">Floor</legend>
+          <RadioGroup
+            value={floor}
+            onValueChange={(value) => setFloor(value as Floor)}
+            className="grid grid-cols-2 gap-2"
+          >
+            {FLOORS.map((f) => (
+              <Label
+                key={f.value}
+                htmlFor={`cafeteria-qr-floor-${f.value}`}
+                className="flex cursor-pointer items-center gap-2 rounded-md border border-border/60 px-3 py-2 text-xs font-normal transition-colors hover:bg-accent has-[[data-state=checked]]:border-foreground/40 has-[[data-state=checked]]:bg-accent"
+              >
+                <RadioGroupItem
+                  value={f.value}
+                  id={`cafeteria-qr-floor-${f.value}`}
+                />
+                <span>{f.label}</span>
+              </Label>
+            ))}
+          </RadioGroup>
+        </fieldset>
+
+        {error ? (
+          <div
+            role="alert"
+            className="flex items-start gap-2 rounded-md border border-destructive/40 bg-destructive/10 px-3 py-2 text-xs text-destructive"
+          >
+            <AlertCircleIcon className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden />
+            <span className="leading-relaxed">{error}</span>
+          </div>
+        ) : null}
+
+        <Button
+          type="submit"
+          disabled={!formReady}
+          className="w-full"
+          variant="outline"
+        >
+          {submitting ? (
+            <>
+              <LoaderIcon className="h-4 w-4 animate-spin" aria-hidden />
+              Generating QR…
+            </>
+          ) : (
+            <>
+              <QrCodeIcon className="h-4 w-4" aria-hidden />
+              Generate QR
+            </>
+          )}
+        </Button>
+      </form>
+
+      <Dialog open={result !== null} onOpenChange={handleDialogOpenChange}>
+        <DialogContent className="sm:max-w-md">
+          {result ? (
+            <>
+              <DialogHeader>
+                <DialogTitle className="flex items-center gap-2 text-base">
+                  <QrCodeIcon className="h-4 w-4 text-muted-foreground" aria-hidden />
+                  {result.mealName} • {result.facName}
+                </DialogTitle>
+                <DialogDescription>
+                  Show this QR at the cafeteria gate. Generated fresh — not
+                  stored or replayable.
+                </DialogDescription>
+              </DialogHeader>
+
+              <div className="flex flex-col items-center gap-4 py-2">
+                <div className="rounded-lg border border-border/60 bg-background p-4 text-foreground">
+                  <QRCodeSVG
+                    value={result.qrCdId}
+                    size={256}
+                    level="M"
+                    bgColor="transparent"
+                    fgColor="currentColor"
+                    aria-label="Generated meal QR code"
+                  />
+                </div>
+                <p className="font-mono text-[10px] tracking-wider uppercase text-muted-foreground text-center">
+                  Day: {day}
+                  {result.srvDte ? ` • Generated ${result.srvDte}` : ""}
+                </p>
+              </div>
+
+              <DialogFooter className="gap-2">
+                <Button
+                  type="button"
+                  variant={copied ? "default" : "outline"}
+                  onClick={handleCopy}
+                  className="flex items-center gap-2"
+                >
+                  {copied ? (
+                    <>
+                      <CheckIcon className="h-4 w-4" aria-hidden />
+                      Copied!
+                    </>
+                  ) : (
+                    <>
+                      <CopyIcon className="h-4 w-4" aria-hidden />
+                      Copy QR string
+                    </>
+                  )}
+                </Button>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  onClick={() => handleDialogOpenChange(false)}
+                >
+                  Close
+                </Button>
+              </DialogFooter>
+            </>
+          ) : null}
+        </DialogContent>
+      </Dialog>
+    </>
+  );
+}
+
+export default AdminCafeteriaQr;

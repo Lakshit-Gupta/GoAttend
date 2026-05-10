@@ -49,3 +49,4 @@ next-env.d.ts
 node_modules/
 tokens/
 app/generated/
+.vercel

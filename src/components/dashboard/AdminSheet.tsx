@@ -10,8 +10,10 @@ import {
   SheetHeader,
   SheetTitle,
 } from "@/components/ui/sheet";
+import { Separator } from "@/components/ui/separator";
 import AdminWarmupButton from "@/components/AdminWarmupButton";
 import GenerateMasterKey from "@/components/admin/GenerateMasterKey";
+import { AdminCafeteriaQr } from "@/components/dashboard/AdminCafeteriaQr";
 
 interface AdminSheetProps {
   open: boolean;
@@ -68,6 +70,21 @@ export function AdminSheet({ open, onOpenChange }: AdminSheetProps) {
               </p>
             </header>
             <GenerateMasterKey />
+          </section>
+
+          <Separator />
+
+          <section className="space-y-3">
+            <header>
+              <p className="font-mono text-[10px] tracking-wider text-muted-foreground uppercase">
+                Cafeteria QR
+              </p>
+              <h3 className="mt-1 text-sm font-medium">Mint a meal QR</h3>
+              <p className="text-xs text-muted-foreground">
+                Generate a meal QR for any paired user. Pick floor explicitly.
+              </p>
+            </header>
+            <AdminCafeteriaQr />
           </section>
         </div>
       </SheetContent>
