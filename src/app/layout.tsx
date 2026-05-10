@@ -5,6 +5,7 @@ import { ThemeProvider } from "next-themes";
 import { ClerkProvider } from "@clerk/nextjs";
 import { PostHogProvider, PostHogPageView } from "@posthog/next";
 import { PostHogIdentify } from "@/components/PostHogIdentify";
+import { Analytics } from "@vercel/analytics/next";
 // ❌ REMOVED: Cron jobs should NOT run in layout (serverless incompatible)
 // Use Vercel Cron Jobs instead: /api/cron/notifications and /api/cron/refresh-cookies
 
@@ -19,8 +20,8 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "At",
-  description: "Automate your attendance with ease",
+  title: "attend — quiet attendance for students",
+  description: "Class time should be for learning. attend takes care of the rest.",
   icons: {
     icon: "/icon.png",
   },
@@ -66,6 +67,7 @@ export default function RootLayout({
           ) : (
             themedChildren
           )}
+          <Analytics />
         </body>
       </html>
     </ClerkProvider>
