@@ -1,10 +1,11 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { ThemeProvider } from "next-themes";
 import { ClerkProvider } from "@clerk/nextjs";
 import { PostHogProvider, PostHogPageView } from "@posthog/next";
 import { PostHogIdentify } from "@/components/PostHogIdentify";
+import { PwaRegister } from "@/components/PwaRegister";
 import { Analytics } from "@vercel/analytics/next";
 // ❌ REMOVED: Cron jobs should NOT run in layout (serverless incompatible)
 // Use Vercel Cron Jobs instead: /api/cron/notifications and /api/cron/refresh-cookies
@@ -24,7 +25,18 @@ export const metadata: Metadata = {
   description: "Class time should be for learning. attend takes care of the rest.",
   icons: {
     icon: "/icon.png",
+    apple: "/icons/apple-touch-icon.png",
   },
+  manifest: "/manifest.json",
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: "black-translucent",
+    title: "attend",
+  },
+};
+
+export const viewport: Viewport = {
+  themeColor: "#0a0a0a",
 };
 
 export default function RootLayout({
@@ -68,6 +80,7 @@ export default function RootLayout({
             themedChildren
           )}
           <Analytics />
+          <PwaRegister />
         </body>
       </html>
     </ClerkProvider>

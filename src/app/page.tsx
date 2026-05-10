@@ -6,6 +6,7 @@ import { Hero } from "@/components/landing/Hero";
 import { Capabilities } from "@/components/landing/Capabilities";
 import { HowItWorks } from "@/components/landing/HowItWorks";
 import { Footer } from "@/components/landing/Footer";
+import { InstallPrompt } from "@/components/landing/InstallPrompt";
 
 // NOTE (C2 deferred): we'd like to set `export const revalidate = 3600;` and
 // drop `auth()` here so the landing is statically regenerated hourly. Tried it
@@ -33,6 +34,7 @@ export default async function Home() {
         <HowItWorks />
       </main>
       <Footer />
+      <InstallPrompt />
     </div>
   );
 }
