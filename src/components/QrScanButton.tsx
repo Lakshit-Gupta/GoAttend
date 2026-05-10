@@ -407,9 +407,10 @@ export default function QrScanButton() {
     <>
       <Button
         onClick={() => setShowQrDialog(true)}
-        className="fixed bottom-8 right-8 rounded-full w-16 h-16 flex items-center justify-center shadow-lg z-50"
+        aria-label="Scan QR code"
+        className="fixed bottom-8 right-8 z-50 flex h-16 w-16 items-center justify-center rounded-full shadow-lg ring-1 ring-foreground/10 backdrop-blur supports-[backdrop-filter]:bg-primary/95"
       >
-        <QrCodeIcon className="size-9" />
+        <QrCodeIcon className="size-8" />
       </Button>
 
       <Dialog open={showQrDialog} onOpenChange={handleDialogClose}>

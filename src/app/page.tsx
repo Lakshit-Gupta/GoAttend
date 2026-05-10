@@ -1,49 +1,38 @@
 import { auth } from "@clerk/nextjs/server";
-import { prisma } from "@/lib/prisma";
-import UserForm from "@/components/UserForm";
-import UserDetail from "@/components/UserDetail";
-import { TelegramSettings } from "@/components/TelegramSettings";
-import QrScanButton from "@/components/QrScanButton";
-import AdminWarmupButton from "@/components/AdminWarmupButton";
-import GenerateMasterKey from "@/components/admin/GenerateMasterKey";
+import { redirect } from "next/navigation";
 
+import { Nav } from "@/components/landing/Nav";
+import { Hero } from "@/components/landing/Hero";
+import { Capabilities } from "@/components/landing/Capabilities";
+import { HowItWorks } from "@/components/landing/HowItWorks";
+import { Footer } from "@/components/landing/Footer";
+
+// NOTE (C2 deferred): we'd like to set `export const revalidate = 3600;` and
+// drop `auth()` here so the landing is statically regenerated hourly. Tried it
+// — `<ClerkProvider>` in the root layout reads cookies on every request, which
+// forces this route (and all other "public" routes like /privacy, /terms,
+// /disclaimer) into dynamic rendering regardless. Real fix is to hoist
+// ClerkProvider into a route-group layout (e.g. (auth)/layout.tsx) so the
+// public marketing routes can render statically. Tracked for a later sprint.
 export const dynamic = "force-dynamic";
 
 export default async function Home() {
-  const { userId: clerkId } = await auth();
+  const { userId } = await auth();
 
-  let user = null;
-  if (clerkId) {
-    user = await prisma.user.findUnique({ where: { clerkId } });
+  // Signed-in users land straight in their dashboard.
+  if (userId) {
+    redirect("/dashboard");
   }
 
-  const isAdmin = user?.isAdmin ?? false;
-
   return (
-    <main className="flex min-h-screen flex-col items-center justify-center">
-      {/* Admin Controls - Only visible to admins */}
-      {isAdmin && (
-        <div className="fixed top-4 right-4 z-50 flex flex-col items-end gap-2">
-          <AdminWarmupButton />
-          <GenerateMasterKey />
-        </div>
-      )}
-
-      <UserForm userData={user} />
-      {user && <UserDetail userData={user} />}
-      {user && (
-        <div className="w-[80%] max-w-80 mx-auto m-4">
-          <TelegramSettings
-            user={{
-              telegramChatId: user.telegramChatId,
-              telegramNotification: user.telegramNotification,
-            }}
-          />
-        </div>
-      )}
-      <div className="fixed bottom-4 right-4 z-50">
-        <QrScanButton />
-      </div>
-    </main>
+    <div className="flex min-h-screen flex-col bg-background text-foreground">
+      <Nav />
+      <main className="flex-1">
+        <Hero />
+        <Capabilities />
+        <HowItWorks />
+      </main>
+      <Footer />
+    </div>
   );
 }

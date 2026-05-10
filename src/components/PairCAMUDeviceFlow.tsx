@@ -258,7 +258,7 @@ export default function PairCAMUDeviceFlow() {
         ) : (
           <KeyRoundIcon className="w-4 h-4" />
         )}
-        Connect Bennett Account
+        Connect via Microsoft
       </Button>
 
       <Dialog open={open} onOpenChange={handleOpenChange}>
@@ -274,7 +274,7 @@ export default function PairCAMUDeviceFlow() {
               {phase === "awaiting" &&
                 "Open the link below and enter the code to finish signing in."}
               {phase === "success" &&
-                "Your Bennett account is connected."}
+                "Your account is connected."}
               {phase === "error" &&
                 "Something went wrong while pairing."}
             </DialogDescription>

@@ -35,13 +35,6 @@
  */
 
 import { useEffect, useRef } from "react";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
 import { BookmarkIcon, ExternalLink } from "lucide-react";
 
 /**
@@ -80,7 +73,7 @@ try{
       }catch(e){}
     }
   }
-  alert('No CAMU refresh token found.\\nSign in to student.bennetterp.camu.in first, then click the bookmarklet again.');
+  alert('No portal refresh token found.\\nSign in to your college portal first, then click the bookmarklet again.');
 }catch(e){
   alert('Pairing bookmarklet failed: '+e.message);
 }
@@ -108,21 +101,17 @@ export default function PairCAMUBookmarklet() {
   }, []);
 
   return (
-    <Card className="border-dashed">
-      <CardHeader>
-        <CardTitle className="flex items-center gap-2 text-base">
-          <BookmarkIcon className="w-4 h-4" />
-          Connect Bennett Account
-        </CardTitle>
-        <CardDescription>
-          Two-step pair via CAMU sign-in + a bookmark.
-        </CardDescription>
-      </CardHeader>
-      <CardContent className="space-y-3 text-sm">
-        <ol className="list-decimal list-inside space-y-2 text-muted-foreground">
-          <li>
-            Drag this button to your bookmarks bar:
-            <div className="mt-2 flex justify-center">
+    <div className="space-y-4">
+      <ol className="space-y-4 text-sm">
+        <li className="flex gap-3">
+          <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-border/60 bg-muted/40 font-mono text-[10px] text-muted-foreground">
+            01
+          </span>
+          <div className="flex-1 space-y-2">
+            <p className="text-foreground">
+              Drag this button to your browser&rsquo;s bookmarks bar.
+            </p>
+            <div>
               {/* The anchor IS the bookmarklet — dragging it to the bookmarks
                   bar saves it as a bookmark with the `javascript:` URI as
                   its target. */}
@@ -130,43 +119,63 @@ export default function PairCAMUBookmarklet() {
                 ref={anchorRef}
                 draggable
                 onClick={(e) => e.preventDefault()}
-                className="inline-flex items-center gap-2 rounded-md border border-primary bg-primary/10 px-3 py-1.5 text-xs font-medium text-primary hover:bg-primary/20 cursor-grab active:cursor-grabbing"
+                className="inline-flex items-center gap-2 rounded-md border border-foreground/30 bg-foreground/5 px-3 py-1.5 text-xs font-medium text-foreground transition-colors cursor-grab hover:bg-foreground/10 active:cursor-grabbing"
               >
-                <BookmarkIcon className="w-3 h-3" />
-                Pair Bennett (drag me)
+                <BookmarkIcon className="h-3 w-3" aria-hidden />
+                Pair portal — drag me
               </a>
             </div>
-            <p className="text-xs italic mt-1">
-              Tip: if your browser hides the bookmarks bar, press{" "}
-              <kbd className="px-1 border rounded">Ctrl</kbd>+
-              <kbd className="px-1 border rounded">Shift</kbd>+
-              <kbd className="px-1 border rounded">B</kbd> first.
+            <p className="font-mono text-[11px] text-muted-foreground">
+              Bookmarks bar hidden? Press{" "}
+              <kbd className="rounded border border-border/60 bg-background px-1 text-[10px]">
+                Ctrl
+              </kbd>{" "}
+              +{" "}
+              <kbd className="rounded border border-border/60 bg-background px-1 text-[10px]">
+                Shift
+              </kbd>{" "}
+              +{" "}
+              <kbd className="rounded border border-border/60 bg-background px-1 text-[10px]">
+                B
+              </kbd>{" "}
+              first.
             </p>
-          </li>
-          <li>
-            Sign in to CAMU normally:
-            <div className="mt-1">
-              <a
-                href="https://student.bennetterp.camu.in/v2"
-                target="_blank"
-                rel="noreferrer"
-                className="inline-flex items-center gap-1 text-primary underline-offset-2 hover:underline"
-              >
-                student.bennetterp.camu.in/v2
-                <ExternalLink className="w-3 h-3" />
-              </a>
-            </div>
-          </li>
-          <li>
-            Once you reach the CAMU dashboard, click the{" "}
-            <span className="font-medium text-foreground">
-              Pair Bennett
-            </span>{" "}
-            bookmark in your bookmarks bar. We&rsquo;ll auto-redirect back here
-            and finish the pair.
-          </li>
-        </ol>
-      </CardContent>
-    </Card>
+          </div>
+        </li>
+
+        <li className="flex gap-3">
+          <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-border/60 bg-muted/40 font-mono text-[10px] text-muted-foreground">
+            02
+          </span>
+          <div className="flex-1 space-y-2">
+            <p className="text-foreground">
+              Sign in to your college portal in a new tab.
+            </p>
+            <a
+              href="https://student.bennetterp.camu.in/v2"
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex items-center gap-1 text-xs text-muted-foreground underline-offset-2 hover:text-foreground hover:underline"
+            >
+              Open portal
+              <ExternalLink className="h-3 w-3" aria-hidden />
+            </a>
+          </div>
+        </li>
+
+        <li className="flex gap-3">
+          <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-border/60 bg-muted/40 font-mono text-[10px] text-muted-foreground">
+            03
+          </span>
+          <div className="flex-1">
+            <p className="text-foreground">
+              Once you&rsquo;re on the portal dashboard, click the{" "}
+              <span className="font-medium">Pair portal</span> bookmark.
+              We&rsquo;ll redirect back here and complete the pair automatically.
+            </p>
+          </div>
+        </li>
+      </ol>
+    </div>
   );
 }
