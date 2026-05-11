@@ -66,6 +66,13 @@ interface QrResult {
   qrCdId: string;
   mealName: string;
   facName: string;
+  // Optional — only set by the meal-QR flow. When the operator-chosen floor
+  // (facName) differs from the student's enrolled floor (enrolledFacNme), the
+  // dialog surfaces a warning that the gate scanner may still reject the QR
+  // (CAMU enforces enrollment server-side for the *_PERM* flow but appears to
+  // honor the explicit facId for the meal-QR flow — empirical, untested at
+  // scale).
+  enrolledFacNme?: string;
   srvDte: string;
 }
 
@@ -170,8 +177,11 @@ export function AdminCafeteriaQr() {
         }),
       });
 
-      const data: Partial<QrResult> & { error?: string; details?: string } =
-        await response.json().catch(() => ({}));
+      const data: Partial<QrResult> & {
+        error?: string;
+        details?: string;
+        enrolledFacNme?: string;
+      } = await response.json().catch(() => ({}));
 
       if (!response.ok) {
         const message =
@@ -193,6 +203,7 @@ export function AdminCafeteriaQr() {
         facName:
           data.facName ??
           (floor === "ground" ? "Ground Floor" : "First Floor"),
+        enrolledFacNme: data.enrolledFacNme,
         srvDte: data.srvDte ?? "",
       });
       setCopied(false);
@@ -458,6 +469,27 @@ export function AdminCafeteriaQr() {
                   stored or replayable.
                 </DialogDescription>
               </DialogHeader>
+
+              {result.enrolledFacNme &&
+              result.enrolledFacNme.trim() !== "" &&
+              result.enrolledFacNme.toLowerCase() !==
+                result.facName.toLowerCase() ? (
+                <div
+                  role="alert"
+                  className="flex items-start gap-2 rounded-md border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-xs text-amber-700 dark:text-amber-300"
+                >
+                  <AlertCircleIcon
+                    className="mt-0.5 h-3.5 w-3.5 shrink-0"
+                    aria-hidden
+                  />
+                  <span className="leading-relaxed">
+                    Floor override active. Student is enrolled at{" "}
+                    <strong>{result.enrolledFacNme}</strong> but this QR is
+                    minted for <strong>{result.facName}</strong>. Gate may
+                    still reject if it cross-checks enrollment.
+                  </span>
+                </div>
+              ) : null}
 
               <div className="flex flex-col items-center gap-4 py-2">
                 <div className="rounded-lg border border-border/60 bg-white p-4">
