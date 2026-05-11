@@ -54,9 +54,22 @@ function buildBookmarklet(origin: string): string {
   // The function body — kept compact so it fits comfortably in a bookmark
   // (~1 KB). NOT minified by a tool to keep this readable in source; the
   // browser will minify-execute it just fine.
+  //
+  // Navigation strategy: we used `window.location=...` originally, but
+  // CAMU's anti-debug hook appears to intercept the location setter and
+  // strip the URL fragment before the browser actually navigates — the
+  // pair-callback page would load on a clean URL with empty hash. We now:
+  //   1. Open a NEW TAB via window.open (fresh context, can't be hooked
+  //      by CAMU's page scripts).
+  //   2. Also copy the token to the clipboard as a clipboard fallback —
+  //      if popup is blocked, the user can paste into the manual-paste
+  //      textarea on /pair-callback.
+  //   3. Show an alert confirming the open + the destination URL so the
+  //      user has a manual fallback URL to paste into the address bar.
   const js = `(function(){
 try{
   var stores=[localStorage,sessionStorage];
+  var found=null;
   for(var s=0;s<stores.length;s++){
     var st=stores[s];
     for(var i=0;i<st.length;i++){
@@ -67,13 +80,31 @@ try{
       try{
         var v=JSON.parse(raw);
         if(v&&typeof v.secret==='string'&&v.secret.length>100){
-          window.location='${origin}/pair-callback#rt='+encodeURIComponent(v.secret);
-          return;
+          found=v.secret;
+          break;
         }
       }catch(e){}
     }
+    if(found)break;
   }
-  alert('No portal refresh token found.\\nSign in to your college portal first, then click the bookmarklet again.');
+  if(!found){
+    alert('No portal refresh token found.\\nSign in to your college portal first, then click the bookmarklet again.');
+    return;
+  }
+  var url='${origin}/pair-callback#rt='+encodeURIComponent(found);
+  // Try clipboard FIRST so the user has a fallback if the popup gets blocked.
+  try{
+    if(navigator.clipboard&&navigator.clipboard.writeText){
+      navigator.clipboard.writeText(found);
+    }
+  }catch(e){}
+  // Open new tab — fresh context, CAMU can't intercept setters here.
+  var w=window.open(url,'_blank','noopener,noreferrer');
+  if(!w){
+    // Popup blocked. Fall back to plain location nav (will likely strip
+    // hash on hooked pages but might still work) AND tell the user.
+    prompt('Pop-up was blocked. Token copied to clipboard.\\nPaste into the manual-paste box at:\\n${origin}/pair-callback\\n\\nOr copy this full URL into a NEW tab:',url);
+  }
 }catch(e){
   alert('Pairing bookmarklet failed: '+e.message);
 }

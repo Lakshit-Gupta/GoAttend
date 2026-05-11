@@ -22,7 +22,7 @@
  * device-code grant exchange).
  */
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -41,25 +41,12 @@ export default function PairCallbackPage() {
     stuID?: string;
     wasReturning?: boolean;
   }>({});
+  const [pasteValue, setPasteValue] = useState<string>("");
 
-  useEffect(() => {
-    const hash = window.location.hash;
-    if (!hash || hash.length < 2) {
-      setStatus("no-token");
-      return;
-    }
-
-    const params = new URLSearchParams(hash.slice(1));
-    const rt = params.get("rt");
-    if (!rt) {
-      setStatus("no-token");
-      return;
-    }
-
-    // Scrub the hash from the URL bar BEFORE any await — keeps refresh
-    // token out of browser history beyond this single page-load.
-    history.replaceState(null, "", window.location.pathname);
-
+  // Submit a refresh token (regardless of whether it came from the URL
+  // fragment or the manual-paste textarea). Extracted so the no-token
+  // fallback path can reuse the same exchange flow.
+  const submitToken = useCallback((rt: string) => {
     setStatus("validating");
     fetch("/api/camu-pair", {
       method: "POST",
@@ -91,6 +78,37 @@ export default function PairCallbackPage() {
         setStatus("error");
       });
   }, []);
+
+  useEffect(() => {
+    const hash = window.location.hash;
+    if (!hash || hash.length < 2) {
+      setStatus("no-token");
+      return;
+    }
+
+    const params = new URLSearchParams(hash.slice(1));
+    const rt = params.get("rt");
+    if (!rt) {
+      setStatus("no-token");
+      return;
+    }
+
+    // Scrub the hash from the URL bar BEFORE any await — keeps refresh
+    // token out of browser history beyond this single page-load.
+    history.replaceState(null, "", window.location.pathname);
+
+    submitToken(rt);
+  }, [submitToken]);
+
+  const handlePasteSubmit = useCallback(() => {
+    const trimmed = pasteValue.trim();
+    if (trimmed.length < 100) {
+      setErrorMsg("That doesn't look like a valid refresh token (too short).");
+      setStatus("error");
+      return;
+    }
+    submitToken(trimmed);
+  }, [pasteValue, submitToken]);
 
   return (
     <main className="flex min-h-screen items-center justify-center p-6">
@@ -164,17 +182,38 @@ export default function PairCallbackPage() {
           {status === "no-token" && (
             <>
               <p className="text-muted-foreground">
-                This page expects a refresh token in the URL fragment. It only
-                opens correctly when triggered by the pairing bookmarklet from
-                the dashboard.
+                This page expects a refresh token in the URL fragment from the
+                pairing bookmarklet. The bookmarklet may have been blocked by
+                the portal&rsquo;s anti-debug script.
               </p>
-              <Button
-                variant="outline"
-                onClick={() => router.replace("/dashboard")}
-                className="w-full"
-              >
-                Back to dashboard
-              </Button>
+              <p className="text-xs text-muted-foreground">
+                Fallback: the bookmarklet copies the token to your clipboard.
+                Paste it below and click Pair.
+              </p>
+              <textarea
+                value={pasteValue}
+                onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) =>
+                  setPasteValue(e.target.value)
+                }
+                placeholder="Paste the refresh token here…"
+                rows={4}
+                className="w-full rounded-md border border-input bg-transparent px-3 py-2 font-mono text-[11px] shadow-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
+              />
+              <div className="flex gap-2">
+                <Button
+                  onClick={handlePasteSubmit}
+                  disabled={pasteValue.trim().length < 100}
+                  className="flex-1"
+                >
+                  Pair with pasted token
+                </Button>
+                <Button
+                  variant="outline"
+                  onClick={() => router.replace("/dashboard")}
+                >
+                  Cancel
+                </Button>
+              </div>
             </>
           )}
         </CardContent>
