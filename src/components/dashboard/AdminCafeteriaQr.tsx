@@ -236,9 +236,12 @@ export function AdminCafeteriaQr() {
       setResult({
         qrCdId: data.qrCdId,
         mealName: "Permanent QR",
-        // Permanent QR is floor-agnostic — gate scanner accepts at any floor
-        // any time the student's session is alive.
-        facName: "Any floor • any meal",
+        // Floor IS still locked — server-side, by the student's enrollment
+        // record. The prQrCd payload itself carries no facId, but the gate
+        // scanner resolves stuId → enrolled facility and rejects mismatches.
+        // For cross-floor overrides, use the meal-QR form (it explicitly
+        // sends facId in the request, which CAMU honors over enrollment).
+        facName: "Student's enrolled floor only",
         srvDte: "",
       });
       setCopied(false);
@@ -413,8 +416,10 @@ export function AdminCafeteriaQr() {
               aria-hidden
             />
             <p className="text-[11px] leading-relaxed text-muted-foreground">
-              Permanent QR works at any floor, any day, any meal — no day /
-              meal / floor selection needed. Pick a user and click below.
+              Permanent QR works any day / any meal — but only at the
+              student's enrolled floor (gate scanner enforces this server-side
+              from the student record, not from the QR payload). To force a
+              different floor, use the meal QR form above.
             </p>
           </div>
           <Button
