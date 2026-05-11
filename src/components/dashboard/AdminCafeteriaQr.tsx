@@ -417,9 +417,9 @@ export function AdminCafeteriaQr() {
             />
             <p className="text-[11px] leading-relaxed text-muted-foreground">
               Permanent QR works any day / any meal — but only at the
-              student's enrolled floor (gate scanner enforces this server-side
-              from the student record, not from the QR payload). To force a
-              different floor, use the meal QR form above.
+              student&apos;s enrolled floor (gate scanner enforces this
+              server-side from the student record, not from the QR payload).
+              To force a different floor, use the meal QR form above.
             </p>
           </div>
           <Button
