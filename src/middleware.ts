@@ -9,8 +9,26 @@ const isPublicRoute = createRouteMatcher([
 ]);
 const isApiRoute = createRouteMatcher(["/api/(.*)"]);
 
+// Routes a signed-in user has no business visiting. Without this redirect,
+// /sign-in renders an empty AuthFormShell because SignIn.Root sees the active
+// Clerk session and refuses to render any <SignIn.Step> — the user sees
+// "everything except the email/password fields". Send them to /dashboard
+// instead. /sign-up gets the same treatment for symmetry.
+const isAuthOnlyForGuests = createRouteMatcher([
+  "/sign-in(.*)",
+  "/sign-up(.*)",
+]);
+
 export default clerkMiddleware(async (auth, request) => {
-  if (isPublicRoute(request)) return;
+  if (isPublicRoute(request)) {
+    if (isAuthOnlyForGuests(request)) {
+      const session = await auth();
+      if (session.userId) {
+        return NextResponse.redirect(new URL("/dashboard", request.url));
+      }
+    }
+    return;
+  }
   const session = await auth();
   if (!session.userId) {
     if (isApiRoute(request)) {
