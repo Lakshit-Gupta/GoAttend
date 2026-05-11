@@ -374,12 +374,31 @@ export function AdminCafeteriaQr() {
 
               <div className="flex flex-col items-center gap-4 py-2">
                 <div className="rounded-lg border border-border/60 bg-white p-4">
+                  {/* Settings tuned to match CAMU's portal QR for visual
+                      parity + reliable scanning:
+                        bgColor #ffffff / fgColor #000000  → black on white
+                        level "M"                          → ~15% error correction
+                                                             (Low would shave one
+                                                             version off the size,
+                                                             but Medium is what
+                                                             CAMU actually uses;
+                                                             gives forgiveness
+                                                             against camera blur)
+                        marginSize 4                       → 4-module quiet zone
+                                                             (the QR spec minimum
+                                                             for reliable scan)
+                        minVersion 1                       → let the encoder pick
+                                                             the smallest version
+                                                             that fits the
+                                                             114-char payload */}
                   <QRCodeSVG
                     value={result.qrCdId}
                     size={256}
-                    level="L"
+                    level="M"
                     bgColor="#ffffff"
                     fgColor="#000000"
+                    marginSize={4}
+                    minVersion={1}
                     aria-label="Generated meal QR code"
                   />
                 </div>
