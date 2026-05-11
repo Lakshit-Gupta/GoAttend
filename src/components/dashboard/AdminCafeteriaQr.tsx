@@ -6,6 +6,7 @@ import {
   AlertCircleIcon,
   CheckIcon,
   CopyIcon,
+  InfinityIcon,
   LoaderIcon,
   QrCodeIcon,
 } from "lucide-react";
@@ -102,6 +103,7 @@ export function AdminCafeteriaQr() {
   const [usersError, setUsersError] = React.useState<string | null>(null);
 
   const [submitting, setSubmitting] = React.useState(false);
+  const [permSubmitting, setPermSubmitting] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
   const [result, setResult] = React.useState<QrResult | null>(null);
   const [copied, setCopied] = React.useState(false);
@@ -146,6 +148,8 @@ export function AdminCafeteriaQr() {
 
   const formReady =
     targetUserId.trim().length > 0 && day && meal && floor && !submitting;
+  const permanentReady =
+    targetUserId.trim().length > 0 && !permSubmitting && !submitting;
 
   const handleSubmit = async (event: React.FormEvent) => {
     event.preventDefault();
@@ -196,6 +200,52 @@ export function AdminCafeteriaQr() {
       setError(err instanceof Error ? err.message : "Unknown error");
     } finally {
       setSubmitting(false);
+    }
+  };
+
+  const handleGeneratePermanent = async () => {
+    if (!permanentReady) return;
+
+    setPermSubmitting(true);
+    setError(null);
+
+    try {
+      const response = await fetch("/api/admin/cafeteria/permanent-qr", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ targetUserId: targetUserId.trim() }),
+      });
+
+      const data: { qrCdId?: string; error?: string; details?: string } =
+        await response.json().catch(() => ({}));
+
+      if (!response.ok) {
+        const message =
+          data?.error ||
+          data?.details ||
+          `Request failed (${response.status})`;
+        setError(message);
+        return;
+      }
+
+      if (!data.qrCdId) {
+        setError("Backend returned no permanent QR payload.");
+        return;
+      }
+
+      setResult({
+        qrCdId: data.qrCdId,
+        mealName: "Permanent QR",
+        // Permanent QR is floor-agnostic — gate scanner accepts at any floor
+        // any time the student's session is alive.
+        facName: "Any floor • any meal",
+        srvDte: "",
+      });
+      setCopied(false);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Unknown error");
+    } finally {
+      setPermSubmitting(false);
     }
   };
 
@@ -355,6 +405,38 @@ export function AdminCafeteriaQr() {
             </>
           )}
         </Button>
+
+        <div className="space-y-2 rounded-md border border-dashed border-border/60 px-3 py-3">
+          <div className="flex items-start gap-2">
+            <InfinityIcon
+              className="mt-0.5 h-3.5 w-3.5 shrink-0 text-muted-foreground"
+              aria-hidden
+            />
+            <p className="text-[11px] leading-relaxed text-muted-foreground">
+              Permanent QR works at any floor, any day, any meal — no day /
+              meal / floor selection needed. Pick a user and click below.
+            </p>
+          </div>
+          <Button
+            type="button"
+            disabled={!permanentReady}
+            onClick={handleGeneratePermanent}
+            className="w-full"
+            variant="secondary"
+          >
+            {permSubmitting ? (
+              <>
+                <LoaderIcon className="h-4 w-4 animate-spin" aria-hidden />
+                Generating permanent QR…
+              </>
+            ) : (
+              <>
+                <InfinityIcon className="h-4 w-4" aria-hidden />
+                Generate Permanent QR
+              </>
+            )}
+          </Button>
+        </div>
       </form>
 
       <Dialog open={result !== null} onOpenChange={handleDialogOpenChange}>
