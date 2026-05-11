@@ -373,13 +373,13 @@ export function AdminCafeteriaQr() {
               </DialogHeader>
 
               <div className="flex flex-col items-center gap-4 py-2">
-                <div className="rounded-lg border border-border/60 bg-background p-4 text-foreground">
+                <div className="rounded-lg border border-border/60 bg-white p-4">
                   <QRCodeSVG
                     value={result.qrCdId}
                     size={256}
-                    level="M"
-                    bgColor="transparent"
-                    fgColor="currentColor"
+                    level="L"
+                    bgColor="#ffffff"
+                    fgColor="#000000"
                     aria-label="Generated meal QR code"
                   />
                 </div>
