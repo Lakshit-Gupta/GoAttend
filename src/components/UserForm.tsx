@@ -34,6 +34,7 @@ import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import type { User } from "@/generated/prisma";
 import PairCAMUBookmarklet from "./PairCAMUBookmarklet";
+import PairCAMUExtension from "./PairCAMUExtension";
 import PairCAMUDeviceFlow from "./PairCAMUDeviceFlow";
 
 export default function UserForm({ userData }: { userData: User | null }) {
@@ -80,8 +81,18 @@ export default function UserForm({ userData }: { userData: User | null }) {
 
   return (
     <div className="space-y-6">
-      {/* Primary path: bookmarklet pairing. */}
-      <PairCAMUBookmarklet />
+      {/* Primary path: extension (reliable on hostile portals). */}
+      <PairCAMUExtension />
+
+      <details className="group rounded-md border border-border/60 px-3 py-2">
+        <summary className="cursor-pointer text-xs text-muted-foreground hover:text-foreground">
+          Don&rsquo;t want to install an extension? Use the bookmarklet
+          (manual copy-paste fallback)
+        </summary>
+        <div className="mt-3">
+          <PairCAMUBookmarklet />
+        </div>
+      </details>
 
       {/* Automation toggle — kept visually distinct via a subtle top border. */}
       <div className="space-y-2 border-t border-border/60 pt-5">
