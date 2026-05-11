@@ -55,17 +55,20 @@ function buildBookmarklet(origin: string): string {
   // (~1 KB). NOT minified by a tool to keep this readable in source; the
   // browser will minify-execute it just fine.
   //
-  // Navigation strategy: we used `window.location=...` originally, but
-  // CAMU's anti-debug hook appears to intercept the location setter and
-  // strip the URL fragment before the browser actually navigates — the
-  // pair-callback page would load on a clean URL with empty hash. We now:
-  //   1. Open a NEW TAB via window.open (fresh context, can't be hooked
-  //      by CAMU's page scripts).
-  //   2. Also copy the token to the clipboard as a clipboard fallback —
-  //      if popup is blocked, the user can paste into the manual-paste
-  //      textarea on /pair-callback.
-  //   3. Show an alert confirming the open + the destination URL so the
-  //      user has a manual fallback URL to paste into the address bar.
+  // Strategy: BULLETPROOF prompt-based extraction.
+  //
+  // Why not redirect / window.open / clipboard?
+  // CAMU's anti-debug script aggressively hooks:
+  //   - window.location setter (strips URL fragment before navigation)
+  //   - window.open       (silently no-ops, returns truthy fake window)
+  //   - navigator.clipboard.writeText (silently rejects)
+  // Empirically confirmed 2026-05-11 — every redirect/copy attempt either
+  // dropped the token or did nothing visible.
+  //
+  // What works: window.prompt(). It's a built-in browser dialog that CAMU's
+  // script can't redirect or strip. The user sees the raw token in a
+  // pre-selected text field, presses Ctrl+C to copy, then pastes into the
+  // textarea on /pair-callback. Slow (4 clicks instead of 1) but RELIABLE.
   const js = `(function(){
 try{
   var stores=[localStorage,sessionStorage];
@@ -91,20 +94,15 @@ try{
     alert('No portal refresh token found.\\nSign in to your college portal first, then click the bookmarklet again.');
     return;
   }
-  var url='${origin}/pair-callback#rt='+encodeURIComponent(found);
-  // Try clipboard FIRST so the user has a fallback if the popup gets blocked.
+  // Best-effort clipboard write (silently fails on hooked pages).
   try{
     if(navigator.clipboard&&navigator.clipboard.writeText){
       navigator.clipboard.writeText(found);
     }
   }catch(e){}
-  // Open new tab — fresh context, CAMU can't intercept setters here.
-  var w=window.open(url,'_blank','noopener,noreferrer');
-  if(!w){
-    // Popup blocked. Fall back to plain location nav (will likely strip
-    // hash on hooked pages but might still work) AND tell the user.
-    prompt('Pop-up was blocked. Token copied to clipboard.\\nPaste into the manual-paste box at:\\n${origin}/pair-callback\\n\\nOr copy this full URL into a NEW tab:',url);
-  }
+  // The reliable path: prompt() shows token in a selectable textbox.
+  // The text is pre-selected — user just hits Ctrl+C then OK.
+  prompt('Token ready. Press Ctrl+C to copy, then OK.\\nThen go to ${origin}/pair-callback and paste into the textarea.',found);
 }catch(e){
   alert('Pairing bookmarklet failed: '+e.message);
 }
@@ -198,11 +196,16 @@ export default function PairCAMUBookmarklet() {
           <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-border/60 bg-muted/40 font-mono text-[10px] text-muted-foreground">
             03
           </span>
-          <div className="flex-1">
+          <div className="flex-1 space-y-2">
             <p className="text-foreground">
-              Once you&rsquo;re on the portal dashboard, click the{" "}
-              <span className="font-medium">Pair portal</span> bookmark.
-              We&rsquo;ll redirect back here and complete the pair automatically.
+              On the portal dashboard, click the{" "}
+              <span className="font-medium">Pair portal</span> bookmark. A
+              dialog appears with your pairing token.
+            </p>
+            <p className="text-xs text-muted-foreground">
+              Press <kbd className="rounded border border-border/60 bg-background px-1 text-[10px]">Ctrl</kbd>+<kbd className="rounded border border-border/60 bg-background px-1 text-[10px]">C</kbd>{" "}
+              to copy → click OK → come back here and paste into the textarea
+              that appears.
             </p>
           </div>
         </li>
