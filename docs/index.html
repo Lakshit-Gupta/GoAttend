@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>GoAttend — Attendance in under 60 seconds</title>
+<meta name="description" content="GoAttend marks an entire batch's attendance from a single QR scan in under 60 seconds. Go + chi backend, Next.js frontend. Live with 12 active users." />
+<style>
+  :root {
+    --bg: #0a0a0c;
+    --bg-elev: #111114;
+    --bg-card: #131318;
+    --border: #232329;
+    --border-soft: #1c1c22;
+    --text: #ededf0;
+    --text-dim: #a1a1aa;
+    --text-faint: #6b6b75;
+    --accent: #4ade80;
+    --accent-dim: #22c55e;
+    --accent-glow: rgba(74, 222, 128, 0.15);
+    --red: #f87171;
+    --mono: ui-monospace, "SF Mono", "JetBrains Mono", "Fira Code", Menlo, Consolas, monospace;
+    --sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Inter, sans-serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+
+  a { color: inherit; text-decoration: none; }
+
+  .wrap { max-width: 920px; margin: 0 auto; padding: 0 24px; }
+
+  /* ---------- Top bar ---------- */
+  header.bar {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    backdrop-filter: blur(12px);
+    background: rgba(10, 10, 12, 0.7);
+    border-bottom: 1px solid var(--border-soft);
+  }
+  .bar-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 60px;
+  }
+  .logo {
+    font-weight: 700;
+    font-size: 17px;
+    letter-spacing: -0.02em;
+    display: flex;
+    align-items: center;
+    gap: 9px;
+  }
+  .logo .dot {
+    width: 9px; height: 9px; border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 12px var(--accent);
+  }
+  .bar-links { display: flex; gap: 22px; font-size: 14px; color: var(--text-dim); }
+  .bar-links a:hover { color: var(--text); }
+  @media (max-width: 640px) { .bar-links { display: none; } }
+
+  /* ---------- Hero ---------- */
+  .hero {
+    position: relative;
+    padding: 110px 0 90px;
+    text-align: center;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: "";
+    position: absolute;
+    top: -200px; left: 50%;
+    transform: translateX(-50%);
+    width: 700px; height: 500px;
+    background: radial-gradient(circle, var(--accent-glow), transparent 70%);
+    pointer-events: none;
+  }
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    font-family: var(--mono);
+    color: var(--accent);
+    border: 1px solid var(--border);
+    background: var(--bg-elev);
+    padding: 6px 14px;
+    border-radius: 999px;
+    margin-bottom: 28px;
+  }
+  .pulse {
+    width: 7px; height: 7px; border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 0 0 var(--accent);
+    animation: pulse 2s infinite;
+  }
+  @keyframes pulse {
+    0% { box-shadow: 0 0 0 0 rgba(74,222,128,0.5); }
+    70% { box-shadow: 0 0 0 8px rgba(74,222,128,0); }
+    100% { box-shadow: 0 0 0 0 rgba(74,222,128,0); }
+  }
+  .hero h1 {
+    font-size: clamp(38px, 6.5vw, 62px);
+    line-height: 1.05;
+    letter-spacing: -0.03em;
+    font-weight: 800;
+    margin-bottom: 22px;
+  }
+  .hero h1 .grad {
+    background: linear-gradient(120deg, var(--accent), #86efac);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .hero p.lead {
+    font-size: clamp(16px, 2.5vw, 20px);
+    color: var(--text-dim);
+    max-width: 620px;
+    margin: 0 auto 40px;
+  }
+  .cta-row { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    padding: 13px 24px;
+    border-radius: 10px;
+    font-size: 15px;
+    font-weight: 600;
+    border: 1px solid var(--border);
+    transition: all 0.18s ease;
+  }
+  .btn-primary {
+    background: var(--accent);
+    color: #06250f;
+    border-color: var(--accent);
+  }
+  .btn-primary:hover { background: #86efac; transform: translateY(-1px); }
+  .btn-ghost { background: var(--bg-elev); color: var(--text); }
+  .btn-ghost:hover { border-color: var(--text-faint); transform: translateY(-1px); }
+
+  /* ---------- Problem / Solution ---------- */
+  .ps-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18px;
+    margin-top: 56px;
+  }
+  @media (max-width: 720px) { .ps-grid { grid-template-columns: 1fr; } }
+  .ps-card {
+    border: 1px solid var(--border);
+    background: var(--bg-card);
+    border-radius: 14px;
+    padding: 28px;
+    text-align: left;
+  }
+  .ps-card .tag {
+    font-family: var(--mono);
+    font-size: 12px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-bottom: 14px;
+  }
+  .ps-card.problem .tag { color: var(--red); }
+  .ps-card.solution .tag { color: var(--accent); }
+  .ps-card h3 { font-size: 20px; margin-bottom: 10px; letter-spacing: -0.01em; }
+  .ps-card p { color: var(--text-dim); font-size: 15px; }
+  .ps-card .metric { font-size: 34px; font-weight: 800; letter-spacing: -0.02em; }
+  .ps-card.problem .metric { color: var(--red); }
+  .ps-card.solution .metric { color: var(--accent); }
+
+  /* ---------- Sections ---------- */
+  section { padding: 80px 0; border-top: 1px solid var(--border-soft); }
+  .sec-label {
+    font-family: var(--mono);
+    font-size: 13px;
+    color: var(--accent);
+    letter-spacing: 0.06em;
+    margin-bottom: 12px;
+  }
+  .sec-title {
+    font-size: clamp(26px, 4vw, 34px);
+    letter-spacing: -0.02em;
+    font-weight: 700;
+    margin-bottom: 14px;
+  }
+  .sec-sub { color: var(--text-dim); font-size: 16px; max-width: 600px; margin-bottom: 44px; }
+
+  /* ---------- How it works ---------- */
+  .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+  @media (max-width: 720px) { .steps { grid-template-columns: 1fr; } }
+  .step {
+    position: relative;
+    border: 1px solid var(--border);
+    background: var(--bg-card);
+    border-radius: 14px;
+    padding: 26px;
+  }
+  .step .num {
+    font-family: var(--mono);
+    font-size: 13px;
+    color: var(--accent);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    width: 34px; height: 34px;
+    display: flex; align-items: center; justify-content: center;
+    margin-bottom: 16px;
+    background: var(--bg-elev);
+  }
+  .step h4 { font-size: 17px; margin-bottom: 8px; letter-spacing: -0.01em; }
+  .step p { color: var(--text-dim); font-size: 14px; }
+  .flow-meta {
+    margin-top: 30px;
+    display: flex;
+    gap: 28px;
+    flex-wrap: wrap;
+    font-family: var(--mono);
+    font-size: 13px;
+    color: var(--text-faint);
+  }
+  .flow-meta b { color: var(--accent); font-weight: 600; }
+
+  /* ---------- Tech stack ---------- */
+  .stack-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; }
+  @media (max-width: 720px) { .stack-grid { grid-template-columns: 1fr; } }
+  .stack-col {
+    border: 1px solid var(--border);
+    background: var(--bg-card);
+    border-radius: 14px;
+    padding: 26px;
+  }
+  .stack-col h4 {
+    font-size: 13px;
+    font-family: var(--mono);
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    color: var(--text-faint);
+    margin-bottom: 18px;
+  }
+  .chips { display: flex; flex-wrap: wrap; gap: 9px; }
+  .chip {
+    font-family: var(--mono);
+    font-size: 13px;
+    color: var(--text-dim);
+    background: var(--bg-elev);
+    border: 1px solid var(--border);
+    padding: 6px 12px;
+    border-radius: 8px;
+  }
+  .chip:hover { color: var(--text); border-color: var(--text-faint); }
+
+  /* ---------- Lessons ---------- */
+  .lessons { display: grid; gap: 16px; }
+  .lesson {
+    border: 1px solid var(--border);
+    background: var(--bg-card);
+    border-radius: 14px;
+    padding: 24px 26px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 22px;
+  }
+  @media (max-width: 720px) { .lesson { grid-template-columns: 1fr; gap: 14px; } }
+  .lesson .broke .lbl, .lesson .learned .lbl {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .lesson .broke .lbl { color: var(--red); }
+  .lesson .learned .lbl { color: var(--accent); }
+  .lesson .broke p, .lesson .learned p { font-size: 14.5px; color: var(--text-dim); }
+  .lesson .broke strong, .lesson .learned strong { color: var(--text); font-weight: 600; }
+
+  /* ---------- Repos ---------- */
+  .repo-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  @media (max-width: 720px) { .repo-grid { grid-template-columns: 1fr; } }
+  .repo-card {
+    border: 1px solid var(--border);
+    background: var(--bg-card);
+    border-radius: 14px;
+    padding: 28px;
+    transition: all 0.18s ease;
+  }
+  .repo-card:hover {
+    border-color: var(--accent);
+    transform: translateY(-2px);
+    background: var(--bg-elev);
+  }
+  .repo-card .gh {
+    display: flex; align-items: center; gap: 10px;
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--text-faint);
+    margin-bottom: 16px;
+  }
+  .repo-card h4 { font-size: 19px; margin-bottom: 6px; letter-spacing: -0.01em; }
+  .repo-card p { font-size: 14px; color: var(--text-dim); margin-bottom: 18px; }
+  .repo-card .open {
+    font-family: var(--mono);
+    font-size: 13px;
+    color: var(--accent);
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .repo-card:hover .open .arrow { transform: translateX(3px); }
+  .open .arrow { transition: transform 0.18s ease; }
+
+  svg.icon { width: 18px; height: 18px; fill: currentColor; flex-shrink: 0; }
+
+  /* ---------- Footer ---------- */
+  footer {
+    border-top: 1px solid var(--border-soft);
+    padding: 40px 0;
+    text-align: center;
+    color: var(--text-faint);
+    font-size: 13px;
+  }
+  footer a { color: var(--text-dim); }
+  footer a:hover { color: var(--accent); }
+  footer .live {
+    color: var(--accent);
+    font-family: var(--mono);
+  }
+</style>
+</head>
+<body>
+
+<header class="bar">
+  <div class="wrap bar-inner">
+    <div class="logo"><span class="dot"></span> GoAttend</div>
+    <nav class="bar-links">
+      <a href="#how">How it works</a>
+      <a href="#stack">Stack</a>
+      <a href="#lessons">Lessons</a>
+      <a href="#repos">Repos</a>
+    </nav>
+  </div>
+</header>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="wrap">
+    <span class="badge"><span class="pulse"></span> Live now &middot; 12 active users</span>
+    <h1>Attendance for an entire batch<br /><span class="grad">in under 60 seconds.</span></h1>
+    <p class="lead">
+      GoAttend replaces roll call and paper sheets. The teacher shows one QR code,
+      a single scan fires, and the whole batch is marked present — automatically.
+    </p>
+    <div class="cta-row">
+      <a class="btn btn-primary" href="https://z-attendance-automation.vercel.app/" target="_blank" rel="noopener">
+        Open live app
+      </a>
+      <a class="btn btn-ghost" href="#repos">View source</a>
+    </div>
+
+    <div class="ps-grid">
+      <div class="ps-card problem">
+        <div class="tag">The problem</div>
+        <div class="metric">10 min</div>
+        <h3>lost every single class</h3>
+        <p>Manual attendance through roll call or paper sheets eats roughly ten minutes per class — repeated across every batch, every day.</p>
+      </div>
+      <div class="ps-card solution">
+        <div class="tag">The solution</div>
+        <div class="metric">&lt; 60 sec</div>
+        <h3>one QR, one scan, whole batch</h3>
+        <p>The teacher shows a single QR code. One scan marks the entire batch present in parallel against the university portal — no devices to hand around.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section id="how">
+  <div class="wrap">
+    <div class="sec-label">// how it works</div>
+    <h2 class="sec-title">From QR to "present" in three steps</h2>
+    <p class="sec-sub">The frontend captures the QR, the Go backend fans out across every enabled student concurrently, and results stream back live.</p>
+
+    <div class="steps">
+      <div class="step">
+        <div class="num">01</div>
+        <h4>Scan one QR</h4>
+        <p>The teacher displays the class QR. A student opens GoAttend and scans it once using the in-browser Barcode Detector API.</p>
+        <p style="margin-top:10px;"><strong style="color:var(--accent);font-weight:600;">The QR rotates every 2–3 seconds</strong> — screenshots can't be shared, absent students can't be marked present remotely.</p>
+      </div>
+      <div class="step">
+        <div class="num">02</div>
+        <h4>Fan out concurrently</h4>
+        <p>The Go backend pulls every user with automation enabled and marks attendance on the CAMU portal in parallel — up to 4 students at a time.</p>
+      </div>
+      <div class="step">
+        <div class="num">03</div>
+        <h4>Live batch status</h4>
+        <p>The dashboard polls the batch and shows pending, success, failed, and already-marked states in real time as each user resolves.</p>
+      </div>
+    </div>
+
+    <div class="flow-meta">
+      <span>cached user query <b>&lt; 5ms</b></span>
+      <span>4 users in parallel <b>~25–30ms</b></span>
+      <span>measured warm batch <b>~29s end to end</b></span>
+    </div>
+  </div>
+</section>
+
+<!-- TECH STACK -->
+<section id="stack">
+  <div class="wrap">
+    <div class="sec-label">// tech stack</div>
+    <h2 class="sec-title">Built for speed and cheap to run</h2>
+    <p class="sec-sub">A Go backend on Lambda with a hybrid SQLite cache, fronted by a Next.js app on Vercel.</p>
+
+    <div class="stack-grid">
+      <div class="stack-col">
+        <h4>Backend</h4>
+        <div class="chips">
+          <span class="chip">Go 1.23</span>
+          <span class="chip">chi router</span>
+          <span class="chip">AWS Lambda</span>
+          <span class="chip">API Gateway</span>
+          <span class="chip">PostgreSQL (Neon)</span>
+          <span class="chip">SQLite cache</span>
+          <span class="chip">S3</span>
+          <span class="chip">EventBridge</span>
+          <span class="chip">Clerk JWT</span>
+        </div>
+      </div>
+      <div class="stack-col">
+        <h4>Frontend</h4>
+        <div class="chips">
+          <span class="chip">Next.js 15</span>
+          <span class="chip">React 19</span>
+          <span class="chip">TypeScript</span>
+          <span class="chip">Tailwind CSS 4</span>
+          <span class="chip">Radix UI</span>
+          <span class="chip">Clerk Auth</span>
+          <span class="chip">Prisma ORM</span>
+          <span class="chip">Barcode Detector API</span>
+          <span class="chip">Vercel</span>
+        </div>
+      </div>
+      <div class="stack-col">
+        <h4>Infra &amp; jobs</h4>
+        <div class="chips">
+          <span class="chip">ECR containers</span>
+          <span class="chip">EventBridge warmup</span>
+          <span class="chip">node-cron</span>
+          <span class="chip">scheduled DB sync</span>
+        </div>
+      </div>
+      <div class="stack-col">
+        <h4>Notifications</h4>
+        <div class="chips">
+          <span class="chip">Telegram bot</span>
+          <span class="chip">Email (Nodemailer)</span>
+          <span class="chip">AWS SNS</span>
+          <span class="chip">timetable-driven</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- LESSONS -->
+<section id="lessons">
+  <div class="wrap">
+    <div class="sec-label">// what broke &amp; what I learned</div>
+    <h2 class="sec-title">The honest build log</h2>
+    <p class="sec-sub">Shipping something live to real users surfaces problems no local test ever does.</p>
+
+    <div class="lessons">
+      <div class="lesson">
+        <div class="broke">
+          <div class="lbl">What broke</div>
+          <p><strong>Lambda cold starts killed time-limited QR codes.</strong> An 800ms–1s cold boot meant the QR could expire before the batch finished marking.</p>
+        </div>
+        <div class="learned">
+          <div class="lbl">What I learned</div>
+          <p>Pre-warm aggressively. EventBridge fires warmup every 5 minutes during class hours plus an explicit prewarm before each scheduled class.</p>
+        </div>
+      </div>
+
+      <div class="lesson">
+        <div class="broke">
+          <div class="lbl">What broke</div>
+          <p><strong>Direct Postgres reads were too slow.</strong> 50–150ms per user query stacked up fast when fanning out across a whole batch.</p>
+        </div>
+        <div class="learned">
+          <div class="lbl">What I learned</div>
+          <p>A hybrid model wins: read from a local SQLite cache (&lt;5ms) pulled from S3 on boot, write through, and sync back to Postgres in the background.</p>
+        </div>
+      </div>
+
+      <div class="lesson">
+        <div class="broke">
+          <div class="lbl">What broke</div>
+          <p><strong>Request finished, work didn't.</strong> Returning the HTTP response too early cut off attendance processing mid-flight on the frontend path.</p>
+        </div>
+        <div class="learned">
+          <div class="lbl">What I learned</div>
+          <p>Use Vercel's <code>waitUntil()</code> to keep async work alive after the response, and poll a batch status endpoint instead of blocking the user.</p>
+        </div>
+      </div>
+
+      <div class="lesson">
+        <div class="broke">
+          <div class="lbl">What broke</div>
+          <p><strong>The CAMU portal pushed back.</strong> Too many simultaneous requests risked rate limits and "invalid student" errors from expired sessions.</p>
+        </div>
+        <div class="learned">
+          <div class="lbl">What I learned</div>
+          <p>Cap concurrency (4 at a time), set per-batch timeouts, refresh cookies on a schedule, and rewrite the original Node service in Go for predictable performance.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- REPOS -->
+<section id="repos">
+  <div class="wrap">
+    <div class="sec-label">// source code</div>
+    <h2 class="sec-title">Both repositories</h2>
+    <p class="sec-sub">Frontend and backend live in separate repos. Dig into the architecture, the warmup rules, and the marking logic.</p>
+
+    <div class="repo-grid">
+      <a class="repo-card" href="https://github.com/Lakshit-Gupta/z_attendance_automation" target="_blank" rel="noopener">
+        <div class="gh">
+          <svg class="icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0016 8c0-4.42-3.58-8-8-8z"></path></svg>
+          z_attendance_automation
+        </div>
+        <h4>Frontend</h4>
+        <p>Next.js 15 + React 19 app: QR scanning, live batch dashboard, Clerk auth, notifications, and the API routes on Vercel.</p>
+        <span class="open">Open repository <span class="arrow">→</span></span>
+      </a>
+
+      <a class="repo-card" href="https://github.com/Lakshit-Gupta/z_attendance_automation_backend" target="_blank" rel="noopener">
+        <div class="gh">
+          <svg class="icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0016 8c0-4.42-3.58-8-8-8z"></path></svg>
+          z_attendance_automation_backend
+        </div>
+        <h4>Backend</h4>
+        <p>Go + chi on AWS Lambda: hybrid SQLite/Postgres layer, concurrent CAMU marking, S3 cache, and EventBridge warmup &amp; sync.</p>
+        <span class="open">Open repository <span class="arrow">→</span></span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <p><span class="live">● Live</span> with 12 active users &middot; <a href="https://z-attendance-automation.vercel.app/" target="_blank" rel="noopener">z-attendance-automation.vercel.app</a></p>
+    <p style="margin-top:8px;">GoAttend &middot; Go &amp; chi backend &middot; Next.js frontend</p>
+  </div>
+</footer>
+
+</body>
+</html>
