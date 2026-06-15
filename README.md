@@ -1,4 +1,4 @@
-# Z Attendance Automation
+# GoAttend
 
 An automated attendance marking system for educational institutions, built with Next.js and deployed on Vercel. The system automatically marks attendance by scanning QR codes and supports scheduled notifications via Email, Telegram, and AWS SNS.
 
